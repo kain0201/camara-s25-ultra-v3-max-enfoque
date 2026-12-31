@@ -170,17 +170,14 @@
       user-select: none; touch-action: pan-y;
       transition: aspect-ratio 0.2s;
     }
-    .viewfinder.ar-3-4 { aspect-ratio: 3 / 4; }
-    .viewfinder.ar-9-16 { aspect-ratio: 9 / 16; }
-    .viewfinder.ar-16-9 { aspect-ratio: 16 / 9; }
-    .viewfinder.ar-1-1 { aspect-ratio: 1 / 1; }
+    .viewfinder.ar-3-4 { aspect-ratio: 3 / 4; width: min(100%, calc(60vh * 3 / 4)); }
+    .viewfinder.ar-9-16 { aspect-ratio: 9 / 16; width: min(100%, calc(60vh * 9 / 16)); }
+    .viewfinder.ar-16-9 { aspect-ratio: 16 / 9; width: min(100%, calc(60vh * 16 / 9)); }
+    .viewfinder.ar-1-1 { aspect-ratio: 1 / 1; width: min(100%, 60vh); }
     .viewfinder { max-height: none; margin: 0 auto; }
-    .viewfinder.ar-3-4 { width: min(100%, 60vh * 3 / 4); }
-    .viewfinder.ar-9-16 { width: min(100%, 60vh * 9 / 16); }
-    .viewfinder.ar-16-9 { width: min(100%, 60vh * 16 / 9); }
-    .viewfinder.ar-1-1 { width: min(100%, 60vh); }
     .viewfinder.ar-full { aspect-ratio: auto; width: 100%; height: 68vh; }
     .ar-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+    .cam-controls { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
 
     .viewfinder video {
       width: 100%; height: 100%; object-fit: cover;
@@ -499,6 +496,103 @@
       border-radius: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s; text-align: center;
     }
     .toast.show { opacity: 1; }
+
+    /* =========================================================================
+       MODO HORIZONTAL (LANDSCAPE) — AUTOMÁTICO Y MANUAL (body.landscape-mode)
+       ========================================================================= */
+    body.landscape-mode .app-shell,
+    body.landscape-mode .bottom-nav {
+      max-width: min(100%, 1280px);
+    }
+    body.landscape-mode .app-shell { padding-bottom: 72px; }
+    body.landscape-mode .bottom-nav { padding: 4px 8px 5px; }
+    body.landscape-mode #tab-camera:not(.hidden) {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.85fr);
+      align-items: start;
+      gap: 12px;
+    }
+    body.landscape-mode #tab-camera .vf-wrap {
+      position: sticky;
+      top: 78px;
+    }
+    body.landscape-mode .viewfinder.ar-16-9 {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: calc(100dvh - 156px);
+    }
+    body.landscape-mode .viewfinder.ar-3-4 {
+      width: min(100%, calc((100dvh - 156px) * 3 / 4));
+      aspect-ratio: 3 / 4;
+    }
+    body.landscape-mode .viewfinder.ar-9-16 {
+      width: min(100%, calc((100dvh - 156px) * 9 / 16));
+      aspect-ratio: 9 / 16;
+    }
+    body.landscape-mode .viewfinder.ar-1-1 {
+      width: min(100%, calc(100dvh - 156px));
+      aspect-ratio: 1 / 1;
+    }
+    body.landscape-mode .viewfinder.ar-full {
+      width: 100%;
+      height: calc(100dvh - 156px);
+    }
+    body.landscape-mode .cam-controls { gap: 7px; }
+
+    @media (orientation: landscape) and (min-width: 640px) {
+      body:not(.force-portrait) .app-shell,
+      body:not(.force-portrait) .bottom-nav {
+        max-width: min(100%, 1280px);
+      }
+      body:not(.force-portrait) .app-shell { padding-bottom: 72px; }
+      body:not(.force-portrait) .bottom-nav { padding: 4px 8px 5px; }
+      body:not(.force-portrait) #tab-camera:not(.hidden) {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.85fr);
+        align-items: start;
+        gap: 12px;
+      }
+      body:not(.force-portrait) #tab-camera .vf-wrap {
+        position: sticky;
+        top: 78px;
+      }
+      body:not(.force-portrait) .viewfinder.ar-16-9 {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        max-height: calc(100dvh - 156px);
+      }
+      body:not(.force-portrait) .viewfinder.ar-3-4 {
+        width: min(100%, calc((100dvh - 156px) * 3 / 4));
+        aspect-ratio: 3 / 4;
+      }
+      body:not(.force-portrait) .viewfinder.ar-9-16 {
+        width: min(100%, calc((100dvh - 156px) * 9 / 16));
+        aspect-ratio: 9 / 16;
+      }
+      body:not(.force-portrait) .viewfinder.ar-1-1 {
+        width: min(100%, calc(100dvh - 156px));
+        aspect-ratio: 1 / 1;
+      }
+      body:not(.force-portrait) .viewfinder.ar-full {
+        width: 100%;
+        height: calc(100dvh - 156px);
+      }
+      body:not(.force-portrait) .cam-controls { gap: 7px; }
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      body:not(.force-portrait) .topbar { padding: 5px 10px; gap: 4px; }
+      body:not(.force-portrait) .app-shell { padding-bottom: 58px; }
+      body:not(.force-portrait) .bottom-nav { padding: 3px 6px 4px; }
+      body:not(.force-portrait) .nav-btn { padding: 2px; font-size: 9px; }
+      body:not(.force-portrait) .nav-btn span { font-size: 14px; }
+      body:not(.force-portrait) #tab-camera .vf-wrap { top: 64px; }
+      body:not(.force-portrait) .viewfinder.ar-16-9 { max-height: calc(100dvh - 122px); }
+      body:not(.force-portrait) .viewfinder.ar-3-4 { width: min(100%, calc((100dvh - 122px) * 3 / 4)); }
+      body:not(.force-portrait) .viewfinder.ar-9-16 { width: min(100%, calc((100dvh - 122px) * 9 / 16)); }
+      body:not(.force-portrait) .viewfinder.ar-1-1 { width: min(100%, calc(100dvh - 122px)); }
+      body:not(.force-portrait) .viewfinder.ar-full { height: calc(100dvh - 122px); }
+    }
   </style>
 </head>
 <body>
@@ -557,6 +651,7 @@
       </div>
 
       <div class="h-scroll no-scrollbar">
+        <button id="btnOrient" class="pill outline" title="Cambiar entre modo Horizontal y Vertical">📐 Horizontal</button>
         <button id="btnSupport" class="pill green-on">✋ A Pulso</button>
         <button id="btnReAf" class="pill outline">🎯 Re-AF</button>
         <button id="btnLiveGemini" class="pill purple-on">✨ Gemini IA</button>
@@ -688,6 +783,7 @@
         </div>
       </div>
 
+      <div class="cam-controls">
       <div class="ar-bar" role="group" aria-label="Formato">
         <button class="pill ar-opt" data-ar="1:1">1:1</button>
         <button class="pill ar-opt active" data-ar="3:4">3:4</button>
@@ -816,6 +912,7 @@
           <div class="spec-box"><span>Enfoque / Nit.</span><strong id="stSharp" class="tabular" style="color:var(--green);">AF-C · 0%</strong></div>
         </div>
         <div id="liveSmartAlert" class="alert-box alert-ok">✓ Parámetros equilibrados para captura nítida sin movimiento.</div>
+      </div>
       </div>
     </main>
 
@@ -2960,6 +3057,56 @@ OBLIGATORIO: Respeta el modo de soporte (${telemetry.soporte}) y Anti-Flicker ${
         };
         $('btnAspect').onclick = () => setAspect(ASPECTS[(ASPECTS.indexOf(state.aspect) + 1) % ASPECTS.length]);
         document.querySelectorAll('.ar-opt').forEach(b => { b.onclick = () => setAspect(b.dataset.ar); });
+
+        let prevAspectBeforeLandscape = null;
+        const isEffectiveLandscape = () =>
+          document.body.classList.contains('landscape-mode') ||
+          (!document.body.classList.contains('force-portrait') && window.matchMedia('(orientation: landscape) and (min-width: 640px)').matches);
+        const updateOrientBtn = () => {
+          const b = $('btnOrient');
+          if (!b) return;
+          const land = isEffectiveLandscape();
+          b.textContent = land ? '📱 Vertical' : '📐 Horizontal';
+          b.className = land ? 'pill cyan-on' : 'pill outline';
+        };
+        const toggleOrientationMode = async () => {
+          const enteringLand = !isEffectiveLandscape();
+          if (enteringLand) {
+            prevAspectBeforeLandscape = state.aspect;
+            document.body.classList.remove('force-portrait');
+            document.body.classList.add('landscape-mode');
+            setAspect('16:9');
+            updateOrientBtn();
+            try {
+              if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                await document.documentElement.requestFullscreen();
+              }
+            } catch (e) {}
+            try {
+              if (screen.orientation?.lock) await screen.orientation.lock('landscape');
+            } catch (e) {}
+            showToast('📐 Modo horizontal · Formato 16:9 activo');
+          } else {
+            document.body.classList.remove('landscape-mode');
+            document.body.classList.add('force-portrait');
+            if (prevAspectBeforeLandscape && prevAspectBeforeLandscape !== state.aspect) {
+              setAspect(prevAspectBeforeLandscape);
+            }
+            prevAspectBeforeLandscape = null;
+            updateOrientBtn();
+            try { if (screen.orientation?.unlock) screen.orientation.unlock(); } catch (e) {}
+            try {
+              if (document.fullscreenElement && document.exitFullscreen) {
+                await document.exitFullscreen();
+              }
+            } catch (e) {}
+            showToast('📱 Modo vertical activado');
+          }
+        };
+        if ($('btnOrient')) $('btnOrient').onclick = toggleOrientationMode;
+        window.addEventListener('resize', updateOrientBtn);
+        window.addEventListener('orientationchange', updateOrientBtn);
+        updateOrientBtn();
 
         $('btnTorch').onclick = async () => {
           if (state.track && state.trackCaps?.torch) {
