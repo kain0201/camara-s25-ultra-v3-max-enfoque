@@ -549,8 +549,8 @@
           <button id="btnDiag" class="pill green-on" title="Diagnóstico, API Key y Logs">🩺 API/OK</button>
           <div class="mp-switcher" role="group" aria-label="Resolución MP">
             <button data-mp="12M" class="mp-btn active"><strong>12M</strong><small>100x</small></button>
-            <button data-mp="50M" class="mp-btn"><strong>50M</strong><small>10x</small></button>
-            <button data-mp="200M" class="mp-btn"><strong>200M</strong><small>5x</small></button>
+            <button data-mp="50M" class="mp-btn"><strong>50M</strong><small>30x</small></button>
+            <button data-mp="200M" class="mp-btn"><strong>200M</strong><small>20x</small></button>
           </div>
           <button id="btnAspect" class="pill outline">3:4</button>
         </div>
@@ -584,7 +584,6 @@
       <div class="vf-wrap">
         <div id="viewfinder" class="viewfinder ar-3-4">
           <video id="camVideo" autoplay playsinline webkit-playsinline muted></video>
-          <video id="pipVideo" autoplay playsinline muted style="display:none;position:absolute;right:8px;bottom:8px;width:30%;z-index:23;border:2px solid #FFD600;border-radius:10px;"></video>
           <canvas id="overlayCanvas" width="240" height="180" class="vf-layer"></canvas>
           <svg id="gridSvg" class="vf-layer" viewBox="0 0 100 100" preserveAspectRatio="none">
             <line x1="33.3" y1="0" x2="33.3" y2="100" stroke="rgba(255,255,255,0.28)" stroke-width="0.4"/>
@@ -757,13 +756,6 @@
           <strong>📷 Sensor Máx</strong>
           <span>ImageCapture HW</span>
         </button>
-      </div>
-
-      <button id="btnDual" class="pill">🤳 Doble cámara: OFF</button>
-      <button id="btnRec" class="btn-cyan">🎥 Grabar video</button>
-      <div id="vidBar" class="capture-bar hidden">
-        <div id="vidMeta">—</div>
-        <div class="grid-2"><button id="btnVidDl" class="pill active">⬇️ Descargar video</button><button id="btnVidShare" class="pill cyan-on">📤 Compartir</button></div>
       </div>
 
       <!-- Barra Post-Captura -->
@@ -1111,8 +1103,8 @@
       // =======================================================================
       const MP_CONFIG = {
         '12M':  { minZoom: 0.6, maxZoom: 100, steps: [0.6, 1, 2, 3, 5, 10, 30, 100] },
-        '50M':  { minZoom: 0.6, maxZoom: 10,  steps: [0.6, 1, 2, 5, 10] },
-        '200M': { minZoom: 1.0, maxZoom: 5,   steps: [1, 2, 3, 5] }
+        '50M':  { minZoom: 0.6, maxZoom: 30,  steps: [0.6, 1, 2, 5, 10, 20, 30] },
+        '200M': { minZoom: 1.0, maxZoom: 20,  steps: [1, 2, 3, 5, 10, 20] }
       };
 
       const ASPECTS = ['3:4', '9:16', '16:9', '1:1', 'FULL'];
@@ -1303,7 +1295,7 @@
       // 5. ÓPTICA, ESCALA LOGARÍTMICA, MATRIZ WB Y NITIDEZ LAPLACIANA
       // =======================================================================
       function getActiveOptics(z = state.zoom, mp = state.mp) {
-        if (mp === '200M') return { key: '1', label: '1x', N: 1.7, N2: 2.89, eq: 23, ois: 2.5 };
+        if (mp === '200M' && z < 2.8) return { key: '1', label: '1x', N: 1.7, N2: 2.89, eq: 23, ois: 2.5 };
         if (mp === '50M') {
           if (z < 0.95) return { key: '0.6', label: '0.6x', N: 1.9, N2: 3.61, eq: 13, ois: 1.0 };
           if (z >= 4.8) return { key: '5', label: '5x', N: 3.4, N2: 11.56, eq: 111, ois: 2.8 };
@@ -1580,99 +1572,7 @@
         qb.textContent = `🟢 ${tag} ${vw}×${vh} (${((vw * vh) / 1e6).toFixed(1)}MP)`;
       }
 
-      let dualStream = null, dualBusy = false;
-      function dualOff() {
-        dualStream?.getTracks().forEach(t => t.stop()); dualStream = null;
-        $('pipVideo').srcObject = null; $('pipVideo').style.display = 'none';
-        $('btnDual').textContent = '🤳 Doble cámara: OFF';
-      }
-      function drawPip(ctx, W, H) {
-        const p = $('pipVideo');
-        if (!dualStream || !p.videoWidth) return;
-        const w = Math.round(W * 0.3), h = Math.round(w * p.videoHeight / p.videoWidth), m = Math.round(W * 0.02);
-        ctx.drawImage(p, W - w - m, H - h - m, w, h);
-      }
-      async function toggleDual() {
-        if (dualBusy || rec || state.isCapturing) return;
-        if (dualStream) { dualOff(); return; }
-        if (!state.stream) { showToast('Activa la cámara primero'); return; }
-        dualBusy = true;
-        const v = $('camVideo'), p = $('pipVideo');
-        try {
-          const other = state.facingMode === 'environment' ? 'user' : 'environment';
-          dualStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: other }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
-          p.srcObject = dualStream; p.style.display = 'block'; await p.play();
-          const a = v.currentTime, b = p.currentTime;
-          await sleep(1500);
-          const live = t => t && t.readyState === 'live' && !t.muted;
-          if (!live(state.track) || !live(dualStream?.getVideoTracks()[0]) || v.currentTime <= a || p.currentTime <= b) throw new Error('una cámara se detuvo');
-          $('btnDual').textContent = '🤳 Doble cámara: ON';
-        } catch (e) {
-          logEvent('INFO', `Doble cámara: ${e.message}`);
-          dualOff();
-          await startCamera(null, true);
-          showToast('Este navegador no permite usar las 2 cámaras a la vez. Usa la Grabación dual de Samsung.', 5000);
-        } finally { dualBusy = false; }
-      }
-
-      let rec = null, lastVideo = null, recStarting = false;
-      async function toggleRec() {
-        if (rec) { rec.stop(); return; }
-        const v = $('camVideo');
-        if (recStarting) return;
-        if (!state.stream || !v.videoWidth || !window.MediaRecorder) { showToast('Activa la cámara primero (o el navegador no permite grabar)'); return; }
-        recStarting = true;
-        try {
-          let mic = null;
-          try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { showToast('Grabando sin audio'); }
-
-          // Si hay zoom digital u otro formato, se graba el recorte; si no, la señal original
-          const vr = $('viewfinder').getBoundingClientRect();
-          const ar = ASPECT_VAL[state.aspect] || vr.width / Math.max(1, vr.height);
-          const vw = v.videoWidth, vh = v.videoHeight;
-          let w = vw, h = vh, source = state.stream, raf = 0, canvasStream = null;
-          if (dualStream || state.digitalScale > 1.02 || Math.abs(vw / vh - ar) > 0.01) {
-            const bw = vw / vh > ar ? vh * ar : vw, bh = vw / vh > ar ? vh : vw / ar;
-            const k = Math.min(1, 1920 / Math.max(bw, bh));
-            const c = document.createElement('canvas');
-            w = c.width = Math.round(bw * k / 2) * 2; h = c.height = Math.round(bh * k / 2) * 2;
-            const ctx = c.getContext('2d');
-            const draw = () => {
-              const z = Math.max(1, state.digitalScale), cw = bw / z, ch = bh / z;
-              ctx.drawImage(v, (v.videoWidth - cw) / 2, (v.videoHeight - ch) / 2, cw, ch, 0, 0, w, h);
-              drawPip(ctx, w, h);
-              raf = requestAnimationFrame(draw);
-            };
-            draw();
-            source = canvasStream = c.captureStream(30);
-          }
-          const tracks = [...source.getVideoTracks(), ...(mic ? mic.getAudioTracks() : [])];
-          const mime = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
-          const chunks = [], t0 = Date.now();
-          rec = new MediaRecorder(new MediaStream(tracks), { ...(mime && { mimeType: mime }), videoBitsPerSecond: Math.max(w, h) > 2500 ? 40e6 : 16e6 });
-          rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-          const timer = setInterval(() => { $('btnRec').textContent = `⏹️ Detener · ${Math.floor((Date.now() - t0) / 1000)} s`; }, 500);
-          rec.onstop = () => {
-            clearInterval(timer); cancelAnimationFrame(raf);
-            mic?.getTracks().forEach(t => t.stop()); canvasStream?.getTracks().forEach(t => t.stop());
-            const type = rec.mimeType || 'video/webm';
-            const blob = new Blob(chunks, { type });
-            if (lastVideo) URL.revokeObjectURL(lastVideo.fullUrl);
-            lastVideo = { fullBlob: blob, fullUrl: URL.createObjectURL(blob), bytes: blob.size, filename: `S25U_${Date.now()}.${type.includes('mp4') ? 'mp4' : 'webm'}` };
-            rec = null;
-            $('btnRec').textContent = '🎥 Grabar video';
-            $('vidMeta').textContent = `✓ ${w}×${h} · ${fmtBytes(blob.size)}. Descárgalo antes de grabar otro.`;
-            $('vidBar').classList.remove('hidden');
-          };
-          rec.start(1000);
-          $('btnRec').textContent = '⏹️ Detener · 0 s';
-        } catch (e) { rec = null; logEvent('ERR', `Video: ${e.message}`); showToast('No se pudo grabar'); }
-        finally { recStarting = false; }
-      }
-
       async function stopStream() {
-        if (rec && rec.state !== 'inactive') rec.stop();
-        dualOff();
         if (state.torchOn && state.track) {
           try { await state.track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
           state.torchOn = false; $('btnTorch')?.classList.remove('active');
@@ -1848,7 +1748,7 @@
         const exists = id => id && state.devices.some(d => d.deviceId === id);
         const cur = Number(mappedKeyOf(state.currentDeviceId) || 1);
         let key = '1';
-        if (state.mp !== '200M') {
+        {
           for (const k of ['3', '5']) {
             const n = Number(k);
             if (exists(state.lensMap[k]) && z >= (cur === n ? n * 0.95 : n)) key = k;
@@ -1875,7 +1775,7 @@
         const opt = getActiveOptics();
 
         const wantId = pickLensId(state.zoom);
-        if (!skipSwitch && !state.isStartingCamera && !state.isCapturing && !rec && !dualStream && state.facingMode === 'environment'
+        if (!skipSwitch && !state.isStartingCamera && !state.isCapturing && state.facingMode === 'environment'
             && state.stream && wantId && wantId !== state.currentDeviceId) {
           const ok = await startCamera(wantId, true);
           if (!ok || state.currentDeviceId !== wantId) {
@@ -2727,6 +2627,7 @@ OBLIGATORIO: Respeta el modo de soporte (${telemetry.soporte}) y Anti-Flicker ${
               if (state.digitalScale > 1.02 || Math.abs(bmp.width / bmp.height - want) > 0.01) {
                 drawCropped(bmp, bmp.width, bmp.height, state.digitalScale, c, ctx);
                 outW = c.width; outH = c.height;
+                if (state.digitalScale > 1.02) applySubtleUnsharp(ctx, outW, outH, 0.3);
                 fullBlob = await canvasToBlobAsync(c, 'image/jpeg', 0.97);
               } else { outW = bmp.width; outH = bmp.height; fullBlob = rawBlob; }
               bmp.close?.();
@@ -2761,13 +2662,6 @@ OBLIGATORIO: Respeta el modo de soporte (${telemetry.soporte}) y Anti-Flicker ${
             fullBlob = await canvasToBlobAsync(c, state.saveFormat === 'PNG' ? 'image/png' : 'image/jpeg', 1.0);
           }
 
-          if (fullBlob && dualStream) {
-            const bmp = await createImageBitmap(fullBlob);
-            c.width = outW = bmp.width; c.height = outH = bmp.height;
-            ctx.drawImage(bmp, 0, 0); bmp.close?.(); drawPip(ctx, outW, outH);
-            fullBlob = await canvasToBlobAsync(c, 'image/jpeg', 0.97);
-            ext = 'jpg'; fmtLabel = 'JPG doble'; srcLabel = 'Doble cámara';
-          }
           if (!fullBlob) { showToast('No se pudo generar la imagen'); return; }
           const zTxt = state.zoom < 10 ? `${state.zoom.toFixed(1)}x` : `${Math.round(state.zoom)}x`;
           const tintStr = `T${eff.wbT >= 0 ? '+' : ''}${eff.wbT}`;
@@ -3042,10 +2936,6 @@ OBLIGATORIO: Respeta el modo de soporte (${telemetry.soporte}) y Anti-Flicker ${
         $('btnMaxRes').onclick = requestMaxResManual;
         $('btnModalMaxRes').onclick = requestMaxResManual;
         $('btnShutter').onclick = triggerShutter;
-        $('btnRec').onclick = toggleRec;
-        $('btnDual').onclick = toggleDual;
-        $('btnVidDl').onclick = () => downloadPhoto(lastVideo);
-        $('btnVidShare').onclick = () => sharePhoto(lastVideo);
         $('btnQuickGal').onclick = () => switchTab('gallery');
         $('btnCapBarDl').onclick = () => { const p = state.photos.find(x => x.id === state.lastCapturedId); if (p) downloadPhoto(p); };
         $('btnCapBarShare').onclick = () => { const p = state.photos.find(x => x.id === state.lastCapturedId); if (p) sharePhoto(p); };
