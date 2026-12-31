@@ -174,7 +174,13 @@
     .viewfinder.ar-9-16 { aspect-ratio: 9 / 16; }
     .viewfinder.ar-16-9 { aspect-ratio: 16 / 9; }
     .viewfinder.ar-1-1 { aspect-ratio: 1 / 1; }
-    .viewfinder.ar-full { aspect-ratio: auto; height: 50vh; }
+    .viewfinder { max-height: none; margin: 0 auto; }
+    .viewfinder.ar-3-4 { width: min(100%, 60vh * 3 / 4); }
+    .viewfinder.ar-9-16 { width: min(100%, 60vh * 9 / 16); }
+    .viewfinder.ar-16-9 { width: min(100%, 60vh * 16 / 9); }
+    .viewfinder.ar-1-1 { width: min(100%, 60vh); }
+    .viewfinder.ar-full { aspect-ratio: auto; width: 100%; height: 68vh; }
+    .ar-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
 
     .viewfinder video {
       width: 100%; height: 100%; object-fit: cover;
@@ -680,6 +686,14 @@
           <span class="hud-item" id="hudFocus" style="color:var(--green);">AF 0%</span>
           <span id="hudSrc" class="hud-src live">LIVE</span>
         </div>
+      </div>
+
+      <div class="ar-bar" role="group" aria-label="Formato">
+        <button class="pill ar-opt" data-ar="1:1">1:1</button>
+        <button class="pill ar-opt active" data-ar="3:4">3:4</button>
+        <button class="pill ar-opt" data-ar="16:9">16:9</button>
+        <button class="pill ar-opt" data-ar="9:16">9:16</button>
+        <button class="pill ar-opt" data-ar="FULL">FULL</button>
       </div>
 
       <!-- Pasos de Zoom + Slider Logarítmico -->
@@ -2598,7 +2612,9 @@ OBLIGATORIO: Respeta el modo de soporte (${telemetry.soporte}) y Anti-Flicker ${
               } catch (e) {}
               const rawBlob = await Promise.race([state.imageCapture.takePhoto(opts).catch(() => state.imageCapture.takePhoto()), new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 6000))]);
               const bmp = await createImageBitmap(rawBlob);
-              if (state.digitalScale > 1.02 || state.aspect !== '3:4') {
+              const vr = $('viewfinder').getBoundingClientRect();
+              const want = ASPECT_VAL[state.aspect] || vr.width / Math.max(1, vr.height);
+              if (state.digitalScale > 1.02 || Math.abs(bmp.width / bmp.height - want) > 0.01) {
                 drawCropped(bmp, bmp.width, bmp.height, state.digitalScale, c, ctx);
                 outW = c.width; outH = c.height;
                 fullBlob = await canvasToBlobAsync(c, 'image/jpeg', 0.97);
@@ -2921,13 +2937,18 @@ OBLIGATORIO: Respeta el modo de soporte (${telemetry.soporte}) y Anti-Flicker ${
         $('btnZoomLock').onclick = () => { state.zoomLocked = !state.zoomLocked; $('camVideo').classList.toggle('zoom-locked', state.zoomLocked); $('btnZoomLock').classList.toggle('locked', state.zoomLocked); $('btnZoomLock').textContent = state.zoomLocked ? '🔒 Locked' : '🔓 Zoom Lock'; };
         $('zoomSlider').oninput = e => requestZoom(sliderToZoom(Number(e.target.value)));
 
-        $('btnAspect').onclick = () => {
-          state.aspect = ASPECTS[(ASPECTS.indexOf(state.aspect) + 1) % ASPECTS.length];
-          $('btnAspect').textContent = state.aspect;
+        const setAspect = ar => {
+          state.aspect = ar;
+          $('btnAspect').textContent = ar;
           const vf = $('viewfinder');
           vf.classList.remove('ar-3-4', 'ar-9-16', 'ar-16-9', 'ar-1-1', 'ar-full');
-          vf.classList.add(`ar-${state.aspect.toLowerCase().replace(':', '-')}`);
+          vf.classList.add(`ar-${ar.toLowerCase().replace(':', '-')}`);
+          document.querySelectorAll('.ar-opt').forEach(b => b.classList.toggle('active', b.dataset.ar === ar));
+          $('focusReticle').classList.add('hidden');
+          state.loupePt = { x: 0.5, y: 0.5 };
         };
+        $('btnAspect').onclick = () => setAspect(ASPECTS[(ASPECTS.indexOf(state.aspect) + 1) % ASPECTS.length]);
+        document.querySelectorAll('.ar-opt').forEach(b => { b.onclick = () => setAspect(b.dataset.ar); });
 
         $('btnTorch').onclick = async () => {
           if (state.track && state.trackCaps?.torch) {
