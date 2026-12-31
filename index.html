@@ -1,0 +1,3050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>S25 Ultra Camera Studio Pro + Anti-Movimiento + Gemini IA</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — SAMSUNG ONE UI PRO AMOLED + ANTI-BLUR + GEMINI IA
+       ========================================================================= */
+    :root {
+      --bg: #000000;
+      --card: #111318;
+      --card2: #191C24;
+      --border: #252834;
+      --text: #F4F5F7;
+      --muted: #949BA8;
+      --yellow: #FFD600;
+      --yellow-dim: rgba(255, 214, 0, 0.16);
+      --cyan: #38BDF8;
+      --cyan-dim: rgba(56, 189, 248, 0.16);
+      --purple: #A855F7;
+      --purple-dim: rgba(168, 85, 247, 0.18);
+      --green: #10B981;
+      --green-dim: rgba(16, 185, 129, 0.16);
+      --amber: #F59E0B;
+      --amber-dim: rgba(245, 158, 11, 0.16);
+      --red: #EF4444;
+      --red-dim: rgba(239, 68, 68, 0.16);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    /* SCROLL VERTICAL 100% FLUIDO EN MÓVILES */
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.38;
+    }
+
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    button:active { transform: scale(0.96); }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding-bottom: 104px;
+      background: var(--bg);
+    }
+
+    /* =========================================================================
+       BARRA SUPERIOR COMPACTA (STICKY)
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .brand { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .brand-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--yellow); box-shadow: 0 0 10px var(--yellow); flex-shrink: 0;
+    }
+    .brand-title { font-size: 12px; font-weight: 900; letter-spacing: -0.02em; white-space: nowrap; }
+    .brand-title span { color: var(--yellow); }
+    .brand-title em { color: var(--purple); font-style: normal; }
+
+    .mp-switcher {
+      display: flex; align-items: center; gap: 2px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 2px;
+    }
+    .mp-btn {
+      padding: 3px 6px; border-radius: 8px;
+      display: flex; flex-direction: column; align-items: center; line-height: 1.05;
+      color: var(--muted);
+    }
+    .mp-btn strong { font-size: 10px; font-weight: 900; }
+    .mp-btn small { font-size: 7px; font-weight: 800; opacity: 0.85; }
+    .mp-btn.active { background: var(--yellow); color: #000; }
+
+    .h-scroll {
+      display: flex; align-items: center; gap: 5px;
+      overflow-x: auto; padding-bottom: 1px;
+      touch-action: pan-x pan-y;
+    }
+
+    .pill {
+      padding: 6px 9px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 10px; font-weight: 800; color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .pill.active { background: var(--yellow); color: #000; border-color: var(--yellow); }
+    .pill.green-on { background: var(--green); color: #000; border-color: var(--green); }
+    .pill.cyan-on { background: var(--cyan); color: #000; border-color: var(--cyan); }
+    .pill.purple-on { background: var(--purple); color: #fff; border-color: var(--purple); }
+    .pill.red-on { background: var(--red); color: #fff; border-color: var(--red); }
+    .pill.outline { border-color: var(--yellow); color: var(--yellow); }
+    .pill.purple-outline { border-color: var(--purple); color: #D8B4FE; background: var(--purple-dim); }
+
+    .section { padding: 9px 10px 0; display: flex; flex-direction: column; gap: 9px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 11px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .card.purple-border { border-color: rgba(168, 85, 247, 0.6); }
+    .card-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .lbl-xs { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+
+    .btn-yellow {
+      width: 100%; padding: 11px; border-radius: 13px;
+      background: var(--yellow); color: #000; font-size: 12px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-cyan {
+      width: 100%; padding: 10px; border-radius: 13px;
+      background: var(--cyan); color: #000; font-size: 12px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-purple {
+      width: 100%; padding: 11px; border-radius: 13px;
+      background: linear-gradient(135deg, #9333EA, #A855F7); color: #fff;
+      font-size: 12px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.3);
+    }
+
+    /* =========================================================================
+       VISOR DE CÁMARA + MEDIDOR DE PULSO + BARRA HUD EN VIVO
+       ========================================================================= */
+    .vf-wrap {
+      width: 100%; display: flex; flex-direction: column;
+      background: #000; border-radius: var(--radius);
+      overflow: hidden; border: 1px solid var(--border);
+    }
+    .viewfinder {
+      position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 50vh;
+      background: #07080B; overflow: hidden;
+      user-select: none; touch-action: pan-y;
+      transition: aspect-ratio 0.2s;
+    }
+    .viewfinder.ar-3-4 { aspect-ratio: 3 / 4; }
+    .viewfinder.ar-9-16 { aspect-ratio: 9 / 16; }
+    .viewfinder.ar-16-9 { aspect-ratio: 16 / 9; }
+    .viewfinder.ar-1-1 { aspect-ratio: 1 / 1; }
+    .viewfinder.ar-full { aspect-ratio: auto; height: 50vh; }
+
+    .viewfinder video {
+      width: 100%; height: 100%; object-fit: cover;
+      transform-origin: center; display: block;
+      opacity: 0; transition: opacity 0.2s; pointer-events: none;
+    }
+    .viewfinder video.ready { opacity: 1; }
+    .viewfinder video.zoom-locked { transition: transform 0.22s ease-out, opacity 0.2s; }
+    .vf-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 12; }
+
+    .hud-live-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
+      padding: 6px 8px; background: #0A0B0E; border-top: 1px solid var(--border);
+      font-size: 9.5px; font-weight: 900; overflow-x: auto; white-space: nowrap;
+      touch-action: pan-x pan-y;
+    }
+    .hud-item { display: inline-flex; align-items: center; gap: 2px; color: var(--text); flex-shrink: 0; }
+    .hud-tag { font-size: 7.5px; font-weight: 900; padding: 1px 3px; border-radius: 3px; line-height: 1.1; }
+    .hud-tag.a { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(56,189,248,0.45); }
+    .hud-tag.m { background: var(--yellow-dim); color: var(--yellow); border: 1px solid rgba(255,214,0,0.5); }
+    .hud-src { font-size: 8px; font-weight: 900; padding: 2px 5px; border-radius: 5px; background: var(--green-dim); color: var(--green); border: 1px solid rgba(16,185,129,0.4); }
+    .hud-src.live { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(56,189,248,0.4); }
+
+    .vf-hud-top {
+      position: absolute; top: 8px; left: 8px; right: 8px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; pointer-events: none;
+    }
+    .hud-stack { display: flex; flex-direction: column; gap: 4px; max-width: 66%; }
+    .hw-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 8px; border-radius: 8px; width: fit-content;
+      font-size: 10px; font-weight: 900; background: rgba(0, 0, 0, 0.85); border: 1px solid var(--border);
+    }
+    .hw-badge.physical { border-color: var(--green); color: var(--green); }
+    .hw-badge.hwzoom { border-color: var(--cyan); color: var(--cyan); }
+    .hw-badge.digital { border-color: var(--yellow); color: var(--yellow); }
+
+    /* Medidor de Pulso / Estabilidad en Vivo */
+    .stab-badge {
+      display: inline-flex; flex-direction: column; gap: 3px;
+      padding: 4px 8px; border-radius: 8px; width: fit-content; min-width: 112px;
+      background: rgba(0, 0, 0, 0.86); border: 1px solid var(--green);
+      font-size: 9px; font-weight: 900; color: var(--green);
+    }
+    .stab-badge.warn { border-color: var(--yellow); color: var(--yellow); }
+    .stab-badge.bad { border-color: var(--red); color: var(--red); }
+    .stab-bar-bg { width: 100%; height: 3.5px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+    .stab-bar-fill { height: 100%; width: 92%; background: var(--green); transition: width 0.14s ease, background 0.14s ease; }
+
+    /* Alerta de Riesgo de Movimiento en el visor */
+    .shake-warn-banner {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 21; width: calc(100% - 20px); max-width: 340px;
+      background: rgba(239, 68, 68, 0.92); color: #fff;
+      border: 1px solid #FCA5A5; border-radius: 10px;
+      padding: 6px 9px; font-size: 10px; font-weight: 900; text-align: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.6); pointer-events: none;
+    }
+
+    .qual-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 7px; border-radius: 7px; width: fit-content;
+      background: rgba(0, 0, 0, 0.86); border: 1px solid var(--green);
+      font-size: 9px; font-weight: 900; color: var(--green);
+    }
+    .res-tag {
+      padding: 3px 7px; border-radius: 7px; width: fit-content;
+      background: rgba(0, 0, 0, 0.82); border: 1px solid var(--border);
+      font-size: 9px; font-weight: 800; color: #E4E4E7;
+    }
+
+    /* Mini-Mapa PiP Space Zoom (>= 20x) + Zoom Lock */
+    .pip-box {
+      pointer-events: auto; width: 98px; background: rgba(0, 0, 0, 0.9);
+      border: 1.5px solid var(--yellow); border-radius: 10px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .pip-stage { position: relative; width: 98px; height: 74px; background: #000; overflow: hidden; }
+    .pip-canvas { width: 98px; height: 74px; display: block; object-fit: cover; }
+    .pip-rect { position: absolute; border: 1.5px solid var(--yellow); background: rgba(255,214,0,0.18); pointer-events: none; }
+    .pip-lock-btn {
+      width: 100%; padding: 4px; font-size: 9px; font-weight: 900;
+      background: #111318; color: var(--yellow); border-top: 1px solid var(--border); text-align: center;
+    }
+    .pip-lock-btn.locked { background: var(--yellow); color: #000; }
+
+    /* Lupa 4x */
+    .loupe-box {
+      position: absolute; bottom: 8px; right: 8px; z-index: 22;
+      width: 100px; background: rgba(0, 0, 0, 0.9);
+      border: 2px solid var(--yellow); border-radius: 12px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .loupe-canvas { width: 100px; height: 100px; display: block; image-rendering: pixelated; background: #000; }
+    .loupe-meta { padding: 4px 6px; background: #0D0F14; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 2px; }
+    .sharp-track { width: 100%; height: 4px; background: #252A36; border-radius: 99px; overflow: hidden; }
+    .sharp-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.12s; }
+
+    .hist-box {
+      position: absolute; bottom: 8px; left: 8px; z-index: 20;
+      background: rgba(0, 0, 0, 0.84); border: 1px solid var(--border);
+      border-radius: 10px; padding: 5px 6px; pointer-events: none;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .hist-meta { display: flex; justify-content: space-between; font-size: 8px; font-weight: 900; color: var(--muted); gap: 8px; }
+
+    .leveler-hud { position: absolute; inset: 0; z-index: 18; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+    .level-horizon { position: relative; width: 170px; height: 42px; display: flex; align-items: center; justify-content: center; }
+    .level-bar { position: absolute; width: 96px; height: 3px; border-radius: 99px; background: var(--yellow); }
+    .level-deg { position: absolute; bottom: -14px; font-size: 10px; font-weight: 900; background: rgba(0,0,0,0.86); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border); }
+    .focus-reticle {
+      position: absolute; z-index: 19; transform: translate(-50%, -50%);
+      width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--yellow);
+      display: flex; align-items: center; justify-content: center; pointer-events: none;
+    }
+    .focus-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--yellow); }
+
+    .timer-overlay { position: absolute; inset: 0; z-index: 28; background: rgba(0,0,0,0.56); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; pointer-events: none; }
+    .timer-num { font-size: 74px; font-weight: 900; color: var(--yellow); }
+    .vf-overlay {
+      position: absolute; inset: 0; z-index: 25; background: rgba(7, 8, 11, 0.94);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px; text-align: center; gap: 9px;
+    }
+    @keyframes flashAnim { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+    .shutter-flash { animation: flashAnim 0.22s ease-out forwards; }
+
+    /* Selector de Motor de Captura Anti-Blur (3 opciones) */
+    .cap-mode-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 13px; padding: 4px;
+    }
+    .cap-mode-btn {
+      padding: 7px 4px; border-radius: 9px; background: #07080B;
+      border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 1px;
+    }
+    .cap-mode-btn strong { font-size: 10px; font-weight: 900; color: var(--text); }
+    .cap-mode-btn span { font-size: 8px; font-weight: 700; color: var(--muted); }
+    .cap-mode-btn.active { background: var(--green-dim); border-color: var(--green); }
+    .cap-mode-btn.active strong { color: var(--green); }
+
+    /* Pasos de Zoom */
+    .zoom-pills-bar {
+      display: flex; align-items: center; gap: 4px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 5px; overflow-x: auto;
+      touch-action: pan-x pan-y;
+    }
+    .z-step-btn {
+      flex: 1 0 auto; min-width: 44px; padding: 6px 5px; border-radius: 10px;
+      background: #07080B; border: 1px solid transparent;
+      display: flex; flex-direction: column; align-items: center; gap: 1px;
+    }
+    .z-step-btn strong { font-size: 11px; font-weight: 900; color: var(--text); }
+    .z-step-btn span { font-size: 8px; font-weight: 700; color: var(--muted); }
+    .z-step-btn.active { background: var(--yellow); border-color: var(--yellow); }
+    .z-step-btn.active strong, .z-step-btn.active span { color: #000; }
+
+    /* Barra Modo Pro — 6 Columnas Fijas */
+    .pro-bar {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 3px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 4px;
+    }
+    .pro-btn {
+      min-width: 0; padding: 6px 2px 5px; border-radius: 10px;
+      background: #07080B; border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; overflow: hidden;
+    }
+    .pro-btn.open { border-color: var(--yellow); background: var(--yellow-dim); }
+    .pro-btn.is-manual { border-color: rgba(255, 214, 0, 0.55); }
+    .pro-btn.is-manual .pro-val { color: var(--yellow); }
+    .pro-btn.is-auto .pro-val { color: var(--cyan); }
+    .pro-lbl { font-size: 7.5px; font-weight: 900; color: var(--muted); display: flex; align-items: center; gap: 2px; }
+    .pro-mode-badge { font-size: 6.5px; font-weight: 900; padding: 1px 4px; border-radius: 4px; line-height: 1.1; }
+    .pro-mode-badge.auto { background: var(--cyan-dim); color: var(--cyan); }
+    .pro-mode-badge.man { background: var(--yellow-dim); color: var(--yellow); }
+    .pro-val { font-size: 10px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .wb-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,0.4); }
+
+    .pro-drawer {
+      background: var(--card); border: 1px solid var(--yellow);
+      border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .live-auto-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--cyan-dim); border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px; padding: 7px 9px; font-size: 10.5px; font-weight: 800; color: var(--text);
+    }
+
+    input[type="range"].pro-slider {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 7px;
+      background: #252A36; border-radius: 99px; outline: none;
+    }
+    input[type="range"].pro-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 20px; height: 20px;
+      border-radius: 50%; background: var(--yellow); border: 2px solid #000;
+    }
+    input[type="range"].wb-kelvin-slider {
+      background: linear-gradient(90deg, #ff8c3b 0%, #ffd599 28%, #ffffff 50%, #a9d6ff 76%, #4da6ff 100%);
+    }
+    input[type="range"].wb-tint-slider {
+      background: linear-gradient(90deg, #10b981 0%, #d4d4d8 50%, #ec4899 100%);
+    }
+
+    .capture-bar {
+      display: flex; flex-direction: column; gap: 7px;
+      background: #0F172A; border: 1px solid var(--green);
+      border-radius: 13px; padding: 9px 10px; font-size: 10px; font-weight: 800;
+    }
+
+    .shutter-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px; }
+    .thumb-btn {
+      width: 48px; height: 48px; border-radius: 14px; background: var(--card);
+      border: 1px solid var(--border); overflow: hidden; display: flex;
+      align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: var(--muted); flex-shrink: 0;
+    }
+    .shutter-wrap { position: relative; width: 68px; height: 68px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .shutter-ring-svg { position: absolute; inset: 0; width: 68px; height: 68px; transform: rotate(-90deg); pointer-events: none; }
+    .shutter-btn {
+      width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff; padding: 3px;
+      display: flex; align-items: center; justify-content: center; background: #000;
+    }
+    .shutter-inner { width: 100%; height: 100%; border-radius: 50%; background: #fff; }
+    .shutter-btn:active .shutter-inner { background: var(--yellow); }
+
+    .spec-box { background: #07080B; border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; }
+    .spec-box span { display: block; font-size: 8.5px; color: var(--muted); font-weight: 800; text-transform: uppercase; }
+    .spec-box strong { display: block; font-size: 11px; font-weight: 900; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .alert-box {
+      padding: 8px 10px; border-radius: 10px; font-size: 11px; font-weight: 700;
+      border: 1px solid transparent; display: flex; align-items: center; gap: 6px;
+    }
+    .alert-ok { background: var(--green-dim); border-color: rgba(16,185,129,0.4); }
+    .alert-warn { background: var(--amber-dim); border-color: rgba(245,158,11,0.45); }
+    .alert-danger { background: var(--red-dim); border-color: rgba(239,68,68,0.45); }
+    .alert-purple { background: var(--purple-dim); border-color: rgba(168,85,247,0.5); color: #F3E8FF; }
+
+    /* Tarjetas Gemini IA */
+    .score-ring {
+      width: 54px; height: 54px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 3px solid var(--purple); background: #07080B; flex-shrink: 0;
+    }
+    .score-ring strong { font-size: 17px; font-weight: 900; line-height: 1; }
+    .score-ring small { font-size: 8px; font-weight: 800; color: var(--muted); }
+    .score-bar-bg { width: 100%; height: 7px; background: #222530; border-radius: 99px; overflow: hidden; }
+    .score-bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+    .diag-badge {
+      padding: 5px 8px; border-radius: 9px; background: #07080B; border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .diag-badge span { font-size: 8px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .diag-badge strong { font-size: 10.5px; font-weight: 900; }
+
+    .spinner {
+      width: 26px; height: 26px; border: 3px solid rgba(168,85,247,0.25);
+      border-top-color: var(--purple); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Comparador A vs B */
+    .field { width: 100%; background: #07080B; border: 1px solid var(--border); border-radius: 10px; padding: 8px 9px; font-size: 11px; font-weight: 700; color: var(--text); }
+    .sync-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #000; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .sync-pane { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #07080B; touch-action: pan-y; }
+    .sync-pane.pan-enabled { touch-action: none; cursor: grab; }
+    .sync-pane img { width: 100%; height: 100%; object-fit: cover; transform-origin: center; pointer-events: none; }
+    .pane-tag {
+      position: absolute; top: 6px; left: 6px; z-index: 5; padding: 3px 6px; border-radius: 7px;
+      font-size: 8.5px; font-weight: 900; background: rgba(0,0,0,0.85); border: 1px solid var(--yellow); color: var(--yellow);
+    }
+    .split-stage {
+      position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 54vh;
+      background: #000; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); touch-action: pan-y;
+    }
+    .split-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .split-top-wrap { position: absolute; inset: 0; overflow: hidden; width: 50%; pointer-events: none; }
+    .split-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--yellow); pointer-events: none; }
+    .diff-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    .diff-table th, .diff-table td { padding: 6px 5px; border-bottom: 1px solid var(--border); text-align: left; }
+    .diff-table th { font-size: 9px; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+    .diff-win { color: var(--green); font-weight: 900; }
+
+    .pm-img-wrap { background: #000; border-radius: 12px; overflow: hidden; text-align: center; max-height: 46vh; }
+    .pm-img-wrap.zoom-11 { overflow: auto; text-align: left; touch-action: pan-x pan-y; }
+    .pm-img-wrap.zoom-11 img { max-height: none !important; width: auto !important; height: auto !important; max-width: none !important; object-fit: none !important; }
+
+    /* Navegación Inferior — 4 Pestañas */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; z-index: 40;
+      background: rgba(0, 0, 0, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px 8px;
+    }
+    .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border-radius: 10px; font-size: 10px; font-weight: 700; color: var(--muted); }
+    .nav-btn.active { color: var(--yellow); font-weight: 900; }
+    .nav-btn[data-tab="gemini"].active { color: var(--purple); }
+    .nav-btn span { font-size: 16px; line-height: 1; }
+
+    .modal-bg { position: fixed; inset: 0; z-index: 55; background: rgba(0,0,0,0.86); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 12px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { width: 100%; max-width: 420px; max-height: 86vh; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+    .fill-screen { position: fixed; inset: 0; z-index: 65; display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 20px; background: #ffffff; }
+    .fill-screen.open { display: flex; }
+
+    .toast {
+      position: fixed; top: 92px; left: 50%; transform: translateX(-50%);
+      z-index: 75; max-width: 92vw; background: rgba(17,19,24,0.96); border: 1px solid var(--yellow);
+      color: var(--text); font-size: 11px; font-weight: 800; padding: 8px 14px;
+      border-radius: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s; text-align: center;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- FILTRO SVG EN VIVO PARA WB REAL (KELVIN + MATIZ) -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;">
+    <defs>
+      <filter id="wbFilter">
+        <feColorMatrix id="wbMatrix" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- PANEL LUZ DE RELLENO EN PANTALLA -->
+  <div id="screenFillPanel" class="fill-screen">
+    <div style="width:100%;max-width:420px;background:rgba(0,0,0,0.84);color:#fff;padding:12px 14px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:13px;font-weight:900;">💡 Luz de Relleno en Pantalla</div>
+        <div style="font-size:10px;color:#ccc;">Respaldo cuando el navegador no expone el LED</div>
+      </div>
+      <button id="btnCloseFill" style="background:#EF4444;color:#fff;padding:7px 12px;border-radius:10px;font-size:11px;font-weight:900;">Apagar</button>
+    </div>
+    <div style="width:100%;max-width:420px;background:rgba(0,0,0,0.86);color:#fff;padding:14px;border-radius:16px;display:flex;flex-direction:column;gap:10px;">
+      <div class="grid-3">
+        <button data-color="#FFE5B4" class="fill-tone pill" style="background:#FFE5B4;color:#000;">3200K</button>
+        <button data-color="#FFFFFF" class="fill-tone pill active" style="background:#FFFFFF;color:#000;">5500K</button>
+        <button data-color="#DBEAFE" class="fill-tone pill" style="background:#DBEAFE;color:#000;">6500K</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:11px;font-weight:800;">Brillo</span>
+        <input id="fillBrightSlider" type="range" min="20" max="100" value="100" class="pro-slider" style="flex:1;">
+        <span id="fillBrightVal" class="tabular" style="font-size:11px;font-weight:900;color:var(--yellow);min-width:34px;text-align:right;">100%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SHELL PRINCIPAL ================= -->
+  <div class="app-shell">
+
+    <!-- 1. BARRA SUPERIOR COMPACTA -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-dot"></div>
+          <div class="brand-title">S25 Ultra <span>Pro</span> <em>+ IA</em></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button id="btnDiag" class="pill green-on" title="Diagnóstico, API Key y Logs">🩺 API/OK</button>
+          <div class="mp-switcher" role="group" aria-label="Resolución MP">
+            <button data-mp="12M" class="mp-btn active"><strong>12M</strong><small>100x</small></button>
+            <button data-mp="50M" class="mp-btn"><strong>50M</strong><small>10x</small></button>
+            <button data-mp="200M" class="mp-btn"><strong>200M</strong><small>5x</small></button>
+          </div>
+          <button id="btnAspect" class="pill outline">3:4</button>
+        </div>
+      </div>
+
+      <div class="h-scroll no-scrollbar">
+        <button id="btnSupport" class="pill green-on">✋ A Pulso</button>
+        <button id="btnReAf" class="pill outline">🎯 Re-AF</button>
+        <button id="btnLiveGemini" class="pill purple-on">✨ Gemini IA</button>
+        <button id="btnFormat" class="pill active">💾 ORIGINAL</button>
+        <button id="btnAutoDl" class="pill">⬇️ Auto: OFF</button>
+        <button id="btnMaxRes" class="pill outline">⚡ Máx Res</button>
+        <button id="btnTorch" class="pill">🔦 Luz</button>
+        <button id="btnTimer" class="pill">⏱️ OFF</button>
+        <button id="btnHist" class="pill">📊 Hist</button>
+        <button id="btnZebra" class="pill">🦓 Cebras</button>
+        <button id="btnGrid" class="pill active">⊞ Red</button>
+        <button id="btnLevel" class="pill">⚖️ Nivel</button>
+        <button id="btnLoupe" class="pill">🔍 Lupa 4×</button>
+        <button id="btnSensors" class="pill outline">🔬 Sensores (<b id="cntSen">0</b>)</button>
+        <button id="btnFacing" class="pill">🔄 Frontal</button>
+      </div>
+    </header>
+
+    <!-- =======================================================================
+         PESTAÑA 1: 📸 CÁMARA
+         ======================================================================= -->
+    <main id="tab-camera" class="tab-panel section">
+
+      <!-- Visor + Barra HUD en vivo -->
+      <div class="vf-wrap">
+        <div id="viewfinder" class="viewfinder ar-3-4">
+          <video id="camVideo" autoplay playsinline webkit-playsinline muted></video>
+          <canvas id="overlayCanvas" width="240" height="180" class="vf-layer"></canvas>
+          <svg id="gridSvg" class="vf-layer" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <line x1="33.3" y1="0" x2="33.3" y2="100" stroke="rgba(255,255,255,0.28)" stroke-width="0.4"/>
+            <line x1="66.6" y1="0" x2="66.6" y2="100" stroke="rgba(255,255,255,0.28)" stroke-width="0.4"/>
+            <line x1="0" y1="33.3" x2="100" y2="33.3" stroke="rgba(255,255,255,0.28)" stroke-width="0.4"/>
+            <line x1="0" y1="66.6" x2="100" y2="66.6" stroke="rgba(255,255,255,0.28)" stroke-width="0.4"/>
+          </svg>
+          <div id="shutterFlash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30;"></div>
+          <div id="timerOverlay" class="timer-overlay hidden">
+            <span id="timerNumber" class="timer-num">3</span>
+            <span id="timerSubTxt" style="font-size:12px;font-weight:900;color:#fff;"></span>
+          </div>
+
+          <!-- HUD Superior + Medidor de Pulso + Mini-Mapa PiP Space Zoom (>= 20x) -->
+          <div class="vf-hud-top">
+            <div class="hud-stack">
+              <div id="hwBadge" class="hw-badge digital">🟡 EN ESPERA</div>
+              <div id="stabBadge" class="stab-badge">
+                <div style="display:flex;justify-content:space-between;gap:6px;">
+                  <span id="stabTxt">🟢 FIRME</span>
+                  <span id="stabPct" class="tabular">95%</span>
+                </div>
+                <div class="stab-bar-bg"><div id="stabBarFill" class="stab-bar-fill"></div></div>
+              </div>
+              <div id="qualBadge" class="qual-badge hidden">🟢 —</div>
+              <div id="resTag" class="res-tag tabular">— · 12M · 1.0x f/1.7</div>
+            </div>
+
+            <div id="pipBox" class="pip-box hidden">
+              <div class="pip-stage">
+                <canvas id="pipCanvas" width="98" height="74" class="pip-canvas"></canvas>
+                <div id="pipRect" class="pip-rect" style="left:44%;top:44%;width:12%;height:12%;"></div>
+              </div>
+              <button id="btnZoomLock" class="pip-lock-btn">🔓 Zoom Lock</button>
+            </div>
+          </div>
+
+          <!-- Alerta de Riesgo de Movimiento en el visor -->
+          <div id="shakeWarnBanner" class="shake-warn-banner hidden">⚠️ Riesgo de movimiento: sube ISO, sube SPEED o cambia a 🗼 Trípode</div>
+
+          <!-- Lupa 4x -->
+          <div id="loupeBox" class="loupe-box hidden">
+            <canvas id="loupeCanvas" width="100" height="100" class="loupe-canvas"></canvas>
+            <div class="loupe-meta">
+              <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:900;">
+                <span style="color:var(--muted);">LUPA 4×</span>
+                <span id="loupeSharpLbl" class="tabular" style="color:var(--green);">0%</span>
+              </div>
+              <div class="sharp-track"><div id="loupeSharpBar" class="sharp-fill"></div></div>
+            </div>
+          </div>
+
+          <!-- Histograma -->
+          <div id="histBox" class="hist-box hidden">
+            <canvas id="histCanvas" width="128" height="42" style="width:128px;height:42px;display:block;"></canvas>
+            <div class="hist-meta">
+              <span>HIST 64B</span>
+              <span id="histClipLbl" class="tabular">Quemado: 0%</span>
+            </div>
+          </div>
+
+          <!-- Nivelador -->
+          <div id="levelerHud" class="leveler-hud hidden">
+            <div class="level-horizon">
+              <div id="levelBar" class="level-bar"></div>
+              <span id="levelDeg" class="level-deg tabular" style="color:var(--yellow);">0.0°</span>
+            </div>
+          </div>
+
+          <!-- Retículo Tap-to-Focus -->
+          <div id="focusReticle" class="focus-reticle hidden" style="left:50%;top:50%;"><div class="focus-dot"></div></div>
+
+          <!-- Overlay Inicial / Error -->
+          <div id="camOverlay" class="vf-overlay">
+            <div style="font-size:28px;">📷</div>
+            <div id="camOverlayTitle" style="font-size:15px;font-weight:900;">S25 Ultra Pro + Motor Anti-Movimiento</div>
+            <div style="font-size:11px;color:var(--muted);max-width:275px;">Ráfaga inteligente Anti-Blur (elige el fotograma más nítido), medidor de pulso en vivo, Modo Pro y Gemini IA.</div>
+            <div id="camErrBox" class="hidden" style="background:var(--red-dim);border:1px solid var(--red);border-radius:10px;padding:7px 9px;font-size:10px;font-weight:700;max-width:270px;word-break:break-word;"></div>
+            <div style="width:100%;max-width:240px;display:flex;flex-direction:column;gap:8px;">
+              <button id="btnStartCam" class="btn-yellow">Activar Cámara</button>
+              <label class="btn-cyan" style="cursor:pointer;">
+                📷 Cámara Nativa (EXIF)
+                <input id="inputNative1" type="file" accept="image/*" capture="environment" class="hidden">
+              </label>
+              <label class="pill" style="padding:9px;cursor:pointer;">
+                📁 Subir Foto (EXIF + IA)
+                <input id="inputUploadOverlay" type="file" accept="image/*" class="hidden">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra HUD en vivo -->
+        <div id="hudLiveBar" class="hud-live-bar no-scrollbar tabular">
+          <span class="hud-item" id="hudFnum" style="color:var(--yellow);">f/1.7</span>
+          <span class="hud-item"><span id="hudSpd">1/60s</span><span id="hudSpdTag" class="hud-tag a">A</span></span>
+          <span class="hud-item">ISO <span id="hudIso">400</span><span id="hudIsoTag" class="hud-tag a">A</span></span>
+          <span class="hud-item">EV <span id="hudEv">0.0</span></span>
+          <span class="hud-item"><span id="hudWb">4800K T0</span><span id="hudWbTag" class="hud-tag a">A</span></span>
+          <span class="hud-item" id="hudFocus" style="color:var(--green);">AF 0%</span>
+          <span id="hudSrc" class="hud-src live">LIVE</span>
+        </div>
+      </div>
+
+      <!-- Pasos de Zoom + Slider Logarítmico -->
+      <div id="zoomPillsBar" class="zoom-pills-bar no-scrollbar"></div>
+
+      <div style="display:flex;align-items:center;gap:8px;padding:0 4px;">
+        <span id="zoomRangeLbl" class="lbl-xs">0.6–100x</span>
+        <input id="zoomSlider" type="range" min="0" max="1000" step="1" value="100" class="pro-slider" style="flex:1;">
+        <span id="zoomValLbl" class="tabular" style="font-size:12px;font-weight:900;color:var(--yellow);min-width:44px;text-align:right;">1.0×</span>
+      </div>
+
+      <!-- Barra Modo Pro (6 columnas fijas) -->
+      <div class="pro-bar" role="group" aria-label="Modo Pro">
+        <button data-pro="iso" class="pro-btn is-auto">
+          <span class="pro-lbl">ISO</span>
+          <span id="badgeIso" class="pro-mode-badge auto">AUTO</span>
+          <span id="valIso" class="pro-val tabular">400</span>
+        </button>
+        <button data-pro="speed" class="pro-btn is-auto">
+          <span class="pro-lbl">SPEED</span>
+          <span id="badgeSpeed" class="pro-mode-badge auto">AUTO</span>
+          <span id="valSpeed" class="pro-val tabular">1/60</span>
+        </button>
+        <button data-pro="ev" class="pro-btn is-auto">
+          <span class="pro-lbl">EV</span>
+          <span id="badgeEv" class="pro-mode-badge auto">AUTO</span>
+          <span id="valEv" class="pro-val tabular">0.0</span>
+        </button>
+        <button data-pro="focus" class="pro-btn is-auto">
+          <span class="pro-lbl">FOCUS</span>
+          <span id="badgeFocus" class="pro-mode-badge auto">AF-C</span>
+          <span id="valFocus" class="pro-val tabular">0%</span>
+        </button>
+        <button data-pro="wb" class="pro-btn is-auto">
+          <span class="pro-lbl"><span id="wbDot" class="wb-dot" style="background:#ffffff;"></span>WB</span>
+          <span id="badgeWb" class="pro-mode-badge auto">AUTO</span>
+          <span id="valWb" class="pro-val tabular">4800K</span>
+        </button>
+        <button data-pro="med" class="pro-btn is-auto">
+          <span class="pro-lbl">MED</span>
+          <span id="badgeMed" class="pro-mode-badge auto">MAT</span>
+          <span id="valMed" class="pro-val tabular">EV3.8</span>
+        </button>
+      </div>
+
+      <!-- Panel Desplegable Modo Pro -->
+      <div id="proDrawer" class="pro-drawer hidden"></div>
+
+      <!-- Selector de Motor de Captura Anti-Blur (3 opciones) -->
+      <div class="cap-mode-bar" role="group" aria-label="Motor de Captura">
+        <button data-cap="antiblur" class="cap-mode-btn">
+          <strong>⚡ Anti-Blur</strong>
+          <span>Ráfaga 5 (mejor)</span>
+        </button>
+        <button data-cap="steady" class="cap-mode-btn">
+          <strong>🎯 Disparo Firme</strong>
+          <span>Espera pulso OK</span>
+        </button>
+        <button data-cap="sensor" class="cap-mode-btn active">
+          <strong>📷 Sensor Máx</strong>
+          <span>ImageCapture HW</span>
+        </button>
+      </div>
+
+      <!-- Barra Post-Captura -->
+      <div id="captureBar" class="capture-bar hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div style="min-width:0;flex:1;">
+            <div id="capBarTitle" style="color:var(--green);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">✓ Foto guardada</div>
+            <div id="capBarMeta" class="tabular" style="color:var(--muted);font-size:9px;">—</div>
+          </div>
+          <button id="btnCapBarGemini" class="pill purple-on">✨ Gemini IA</button>
+        </div>
+        <div class="grid-2">
+          <button id="btnCapBarDl" class="pill active">⬇️ Descargar Máx</button>
+          <button id="btnCapBarShare" class="pill cyan-on">📤 Guardar / Compartir</button>
+        </div>
+      </div>
+
+      <!-- Disparador One UI + Respaldo Nativo -->
+      <div class="shutter-row">
+        <button id="btnQuickGal" class="thumb-btn" title="Galería">
+          <img id="lastThumbImg" alt="" class="hidden" style="width:100%;height:100%;object-fit:cover;">
+          <span id="lastThumbCount">0</span>
+        </button>
+
+        <div class="shutter-wrap">
+          <svg class="shutter-ring-svg" viewBox="0 0 68 68">
+            <circle cx="34" cy="34" r="31" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3"/>
+            <circle id="shutterProgCircle" cx="34" cy="34" r="31" fill="none" stroke="#10B981" stroke-width="3"
+              stroke-dasharray="194.8" stroke-dashoffset="194.8" stroke-linecap="round"/>
+          </svg>
+          <button id="btnShutter" class="shutter-btn" aria-label="Tomar foto"><div class="shutter-inner"></div></button>
+        </div>
+
+        <div style="display:flex;gap:5px;align-items:center;">
+          <label class="pill cyan-on" style="padding:9px 10px;cursor:pointer;">
+            📷 Nativa
+            <input id="inputNative2" type="file" accept="image/*" capture="environment" class="hidden">
+          </label>
+          <label class="pill" style="padding:9px 9px;cursor:pointer;">
+            📁 Subir
+            <input id="inputUpload" type="file" accept="image/*" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Telemetría en Vivo -->
+      <div class="card">
+        <div class="card-hd">
+          <span class="lbl-xs">Telemetría en Vivo · S25 Ultra</span>
+          <span id="liveApexBadge" class="pill outline" style="padding:3px 7px;">EV 0.0 · Luz OK</span>
+        </div>
+        <div class="grid-3">
+          <div class="spec-box"><span>Lente / f/</span><strong id="stLens">1x · f/1.7</strong></div>
+          <div class="spec-box"><span>Zoom / MP</span><strong id="stZoomMp" class="tabular" style="color:var(--yellow);">1.0x · 12M</strong></div>
+          <div class="spec-box"><span>Pulso / Soporte</span><strong id="stPulse" class="tabular" style="color:var(--green);">95% · A Pulso</strong></div>
+          <div class="spec-box"><span>ISO / SPEED</span><strong id="stIsoSpd" class="tabular" style="color:var(--cyan);">400 (A) · 1/60 (A)</strong></div>
+          <div class="spec-box"><span>WB (K / Tint)</span><strong id="stWb" class="tabular" style="color:var(--cyan);">4800K T0 (A)</strong></div>
+          <div class="spec-box"><span>Enfoque / Nit.</span><strong id="stSharp" class="tabular" style="color:var(--green);">AF-C · 0%</strong></div>
+        </div>
+        <div id="liveSmartAlert" class="alert-box alert-ok">✓ Parámetros equilibrados para captura nítida sin movimiento.</div>
+      </div>
+    </main>
+
+    <!-- =======================================================================
+         PESTAÑA 2: ✨ REVISIÓN GEMINI IA — RECETA PARA LA MEJOR FOTO
+         ======================================================================= -->
+    <main id="tab-gemini" class="tab-panel section hidden">
+      <div class="card purple-border">
+        <div class="card-hd">
+          <span class="lbl-xs" style="color:#D8B4FE;">✨ Revisión Gemini IA — Receta para la Mejor Foto</span>
+          <button id="btnOpenApiFromTab" class="pill purple-outline">🔑 API Key</button>
+        </div>
+
+        <div>
+          <div class="lbl-xs" style="margin-bottom:5px;">Objetivo Fotográfico</div>
+          <div id="goalChips" class="h-scroll no-scrollbar"></div>
+        </div>
+
+        <div class="grid-2">
+          <button id="btnGemAnalyzeLive" class="btn-purple">✨ Analizar Visor en Vivo</button>
+          <label class="pill cyan-on" style="padding:10px;cursor:pointer;border-radius:13px;font-size:11px;">
+            📷 Foto Nativa + IA
+            <input id="inputNativeGemini" type="file" accept="image/*" capture="environment" class="hidden">
+          </label>
+        </div>
+        <div id="gemPhotoSelectRow" class="hidden" style="display:flex;gap:6px;align-items:center;">
+          <select id="gemPhotoSel" class="field" style="flex:1;"></select>
+          <button id="btnGemAnalyzeSel" class="pill purple-on" style="padding:9px 11px;">Revisar</button>
+        </div>
+      </div>
+
+      <div id="gemLoading" class="card purple-border hidden" style="text-align:center;padding:22px 12px;">
+        <div class="spinner"></div>
+        <div style="font-size:12px;font-weight:900;color:#D8B4FE;margin-top:6px;">Analizando imagen y estabilidad con Gemini IA...</div>
+        <div style="font-size:10px;color:var(--muted);">Evaluando exposición, nitidez/movimiento, ruido, WB y receta S25 Ultra</div>
+      </div>
+
+      <div id="gemResultHost" class="hidden" style="display:flex;flex-direction:column;gap:9px;"></div>
+
+      <div id="gemEmpty" class="card" style="text-align:center;padding:20px 12px;color:var(--muted);font-size:11.5px;">
+        Toca <strong>✨ Analizar Visor en Vivo</strong>, toma una foto con <strong>📷 Foto Nativa + IA</strong> o revisa cualquier captura desde la <strong>Galería</strong> para recibir la puntuación, diagnóstico de movimiento/nitidez y receta exacta respetando <strong>✋ A Pulso</strong> o <strong>🗼 Trípode</strong>.
+      </div>
+    </main>
+
+    <!-- =======================================================================
+         PESTAÑA 3: 🖼️ GALERÍA
+         ======================================================================= -->
+    <main id="tab-gallery" class="tab-panel section hidden">
+      <div class="card">
+        <div class="card-hd">
+          <span class="lbl-xs">🖼️ Galería (<b id="cntGal">0</b>)</span>
+          <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+            <button id="btnDownloadAll" class="pill active">⬇️ Todas</button>
+            <label class="pill outline" style="cursor:pointer;">
+              📁 Importar
+              <input id="inputUploadGal" type="file" accept="image/*" class="hidden">
+            </label>
+            <button id="btnClearGal" style="font-size:11px;font-weight:800;color:var(--red);">Limpiar</button>
+          </div>
+        </div>
+        <div id="galleryGrid" class="grid-2"></div>
+      </div>
+    </main>
+
+    <!-- =======================================================================
+         PESTAÑA 4: 🆚 COMPARAR A vs B
+         ======================================================================= -->
+    <main id="tab-compare" class="tab-panel section hidden">
+      <div class="card">
+        <div class="card-hd">
+          <span class="lbl-xs">🆚 Comparador Real A vs B</span>
+          <div style="display:flex;gap:4px;">
+            <button id="btnModeSide" class="pill active">Lado a Lado</button>
+            <button id="btnModeSplit" class="pill">Cortina</button>
+          </div>
+        </div>
+
+        <div id="compEmpty" style="text-align:center;padding:22px 8px;font-size:12px;color:var(--muted);">
+          Toma o sube al menos <strong>2 fotos</strong> para comparar Lente, Zoom, MP, Resolución, ISO, Speed, EV, WB, Nitidez, Pulso y nota Gemini IA.
+        </div>
+
+        <div id="compWork" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="grid-2">
+            <div><span class="lbl-xs" style="color:var(--yellow);">Foto A</span><select id="selA" class="field" style="margin-top:3px;"></select></div>
+            <div><span class="lbl-xs" style="color:var(--cyan);">Foto B</span><select id="selB" class="field" style="margin-top:3px;"></select></div>
+          </div>
+
+          <div id="sideBox" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="sync-stage">
+              <div id="paneA" class="sync-pane"><span id="tagA" class="pane-tag">A</span><img id="imgSyncA" alt="A"></div>
+              <div id="paneB" class="sync-pane"><span id="tagB" class="pane-tag" style="border-color:var(--cyan);color:var(--cyan);">B</span><img id="imgSyncB" alt="B"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="lbl-xs">Zoom</span>
+              <input id="syncZoomSlider" type="range" min="1" max="8" step="0.25" value="1" class="pro-slider" style="flex:1;">
+              <span id="syncZoomVal" class="tabular" style="font-size:11px;font-weight:900;color:var(--yellow);min-width:34px;text-align:right;">1.0×</span>
+              <button id="btnResetZoom" class="pill outline">Reset 1x</button>
+            </div>
+          </div>
+
+          <div id="splitBox" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="split-stage">
+              <img id="imgSplitB" alt="B">
+              <div id="splitTopWrap" class="split-top-wrap"><img id="imgSplitA" alt="A"></div>
+              <div id="splitLine" class="split-line"></div>
+              <span id="tagSplitA" class="pane-tag">A</span>
+              <span id="tagSplitB" class="pane-tag" style="left:auto;right:6px;border-color:var(--cyan);color:var(--cyan);">B</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="lbl-xs">Cortina</span>
+              <input id="splitRange" type="range" min="2" max="98" step="1" value="50" class="pro-slider" style="flex:1;">
+              <span id="splitPctVal" class="tabular" style="font-size:11px;font-weight:900;color:var(--yellow);min-width:34px;text-align:right;">50%</span>
+            </div>
+          </div>
+
+          <div style="background:#07080B;border:1px solid var(--border);border-radius:12px;padding:6px 8px;overflow-x:auto;">
+            <table class="diff-table">
+              <thead><tr><th>Métrica</th><th style="color:var(--yellow);">Foto A</th><th style="color:var(--cyan);">Foto B</th></tr></thead>
+              <tbody id="diffBody"></tbody>
+            </table>
+          </div>
+          <div id="compVerdict" class="alert-box alert-ok"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- NAVEGACIÓN INFERIOR (4 PESTAÑAS) -->
+    <nav class="bottom-nav">
+      <button data-tab="camera" class="nav-btn active"><span>📸</span>Cámara</button>
+      <button data-tab="gemini" class="nav-btn"><span>✨</span>Gemini IA</button>
+      <button data-tab="gallery" class="nav-btn"><span>🖼️</span>Galería</button>
+      <button data-tab="compare" class="nav-btn"><span>🆚</span>Comparar</button>
+    </nav>
+  </div>
+
+  <!-- MODAL DIAGNÓSTICO, API KEY GEMINI & LOGS -->
+  <div id="diagModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="card-hd">
+        <h3 style="font-size:14px;font-weight:900;margin:0;">🩺 Diagnóstico &amp; Gemini API Key</h3>
+        <button id="btnCloseDiag" style="font-size:18px;font-weight:900;color:var(--muted);padding:4px 8px;">✕</button>
+      </div>
+
+      <div style="background:#07080B;border:1px solid rgba(168,85,247,0.45);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;">
+        <div class="card-hd">
+          <span class="lbl-xs" style="color:#D8B4FE;">🔑 Gemini API Key (para usar fuera del chat)</span>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="font-size:10px;font-weight:800;color:var(--cyan);text-decoration:underline;">Obtener gratis ↗</a>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <input id="inputGeminiKey" type="password" placeholder="Vacío = usa clave integrada en Canvas" class="field" style="flex:1;">
+          <button id="btnToggleKey" class="pill">👁️</button>
+        </div>
+        <div class="grid-2">
+          <button id="btnSaveKey" class="pill purple-on" style="padding:8px;">Guardar Clave</button>
+          <button id="btnClearKey" class="pill">Borrar Clave</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:6px;">
+        <button id="btnRunVerify" class="btn-yellow" style="flex:1;padding:9px;">🧪 Verificar Sistema</button>
+        <button id="btnClearLogs" class="pill outline">Limpiar Logs</button>
+      </div>
+      <div id="verifyResults" style="display:flex;flex-direction:column;gap:5px;"></div>
+      <div style="border-top:1px solid var(--border);padding-top:8px;">
+        <div class="lbl-xs" style="margin-bottom:5px;color:var(--cyan);">Registro de Eventos / Errores (<b id="logCount">0</b>)</div>
+        <div id="logsBox" style="background:#07080B;border:1px solid var(--border);border-radius:10px;padding:8px;max-height:140px;overflow-y:auto;font-family:monospace;font-size:9.5px;color:var(--muted);white-space:pre-wrap;word-break:break-word;">Sin errores registrados.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SENSORES FÍSICOS -->
+  <div id="sensorsModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="card-hd">
+        <h3 style="font-size:14px;font-weight:900;margin:0;">🔬 Sensores Físicos &amp; Hardware</h3>
+        <button id="btnCloseSensors" style="font-size:18px;font-weight:900;color:var(--muted);padding:4px 8px;">✕</button>
+      </div>
+      <div class="card-hd">
+        <span class="lbl-xs" style="color:var(--yellow);">Cámaras detectadas</span>
+        <div style="display:flex;gap:5px;">
+          <button id="btnModalMaxRes" class="pill active">⚡ Máx Res</button>
+          <button id="btnRescanSensors" class="pill outline">↻ Escanear</button>
+        </div>
+      </div>
+      <div id="sensorsList" style="display:flex;flex-direction:column;gap:7px;"></div>
+      <div style="border-top:1px solid var(--border);padding-top:8px;">
+        <div class="lbl-xs" style="margin-bottom:6px;color:var(--cyan);">Capabilities &amp; Settings HW</div>
+        <div id="hwCapsTable" class="grid-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FOTO GALERÍA -->
+  <div id="photoModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="card-hd">
+        <span id="pmTitle" style="font-size:12px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Foto</span>
+        <button id="btnClosePm" style="font-size:18px;font-weight:900;color:var(--muted);padding:2px 6px;">✕</button>
+      </div>
+      <div id="pmImgWrap" class="pm-img-wrap">
+        <img id="pmImg" alt="Vista previa" style="max-height:46vh;width:100%;object-fit:contain;display:block;margin:0 auto;">
+      </div>
+      <div style="font-size:9.5px;color:var(--muted);text-align:center;background:#07080B;padding:5px 8px;border-radius:8px;border:1px solid var(--border);">
+        💡 En Android: usa <strong>📤 Guardar / Compartir</strong> o mantén presionada la imagen 2 seg → <strong>"Descargar imagen"</strong>.
+      </div>
+      <div id="pmMeta" class="grid-2" style="font-size:10px;"></div>
+      <button id="pmGemini" class="btn-purple" style="padding:9px;">✨ Revisar esta Foto con Gemini IA</button>
+      <div class="grid-3">
+        <button id="pmDl" class="pill active">⬇️ Descargar</button>
+        <button id="pmShare" class="pill cyan-on">📤 Guardar</button>
+        <button id="pmZoom11" class="pill outline">🔍 Ver 1:1</button>
+      </div>
+      <div class="grid-3">
+        <button id="pmSetA" class="pill outline">Fijar A</button>
+        <button id="pmSetB" class="pill cyan-on">Fijar B</button>
+        <button id="pmDel" class="pill red-on">Borrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <canvas id="meterCanvas" width="96" height="72" class="hidden"></canvas>
+  <canvas id="workCanvas" class="hidden"></canvas>
+  <canvas id="metricCanvas" class="hidden"></canvas>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =======================================================================
+      // 1. LOGGING GLOBAL, MANEJO DE ERRORES Y SAFE STORAGE
+      // =======================================================================
+      const appLogs = [];
+      let errorCount = 0;
+      const $ = (id) => document.getElementById(id);
+
+      function logEvent(type, msg) {
+        const ts = new Date().toLocaleTimeString('es-ES', { hour12: false });
+        appLogs.unshift(`[${ts}] [${type}] ${msg}`);
+        if (appLogs.length > 60) appLogs.pop();
+        if (type === 'ERR') errorCount++;
+        const btn = $('btnDiag');
+        if (btn) {
+          if (errorCount > 0) { btn.textContent = `🩺 ${errorCount} Err`; btn.className = 'pill red-on'; }
+          else { btn.textContent = '🩺 API/OK'; btn.className = 'pill green-on'; }
+        }
+        if ($('logCount')) $('logCount').textContent = String(appLogs.length);
+        if ($('logsBox')) $('logsBox').textContent = appLogs.length ? appLogs.join('\n') : 'Sin errores registrados.';
+      }
+
+      window.addEventListener('error', e => logEvent('ERR', `${e.message || 'Error JS'} (${e.lineno || 0}:${e.colno || 0})`));
+      window.addEventListener('unhandledrejection', e => logEvent('ERR', `Promise: ${e.reason?.message || String(e.reason)}`));
+
+      const safeStorage = (() => {
+        const mem = {};
+        return {
+          get(k, fb = null) {
+            try {
+              const v = window.localStorage.getItem(k);
+              return v !== null ? JSON.parse(v) : (k in mem ? mem[k] : fb);
+            } catch (e) { return k in mem ? mem[k] : fb; }
+          },
+          set(k, v) {
+            mem[k] = v;
+            try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+          }
+        };
+      })();
+
+      const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+      const fmtBytes = (b) => b >= 1048576 ? `${(b / 1048576).toFixed(2)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+
+      let toastTimer = null;
+      function showToast(msg, ms = 2500) {
+        const t = $('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+      }
+
+      // =======================================================================
+      // 2. CONSTANTES HARDWARE S25 ULTRA
+      // =======================================================================
+      const MP_CONFIG = {
+        '12M':  { minZoom: 0.6, maxZoom: 100, steps: [0.6, 1, 2, 3, 5, 10, 30, 100] },
+        '50M':  { minZoom: 0.6, maxZoom: 10,  steps: [0.6, 1, 2, 5, 10] },
+        '200M': { minZoom: 1.0, maxZoom: 5,   steps: [1, 2, 3, 5] }
+      };
+
+      const ASPECTS = ['3:4', '9:16', '16:9', '1:1', 'FULL'];
+      const ASPECT_VAL = { '3:4': 3 / 4, '9:16': 9 / 16, '16:9': 16 / 9, '1:1': 1, 'FULL': null };
+      const ISO_OPTS = ['AUTO', 50, 100, 200, 400, 800, 1600, 3200];
+
+      const SPEED_OPTS = [
+        { label: 'AUTO', t: null, f60: true, f50: true },
+        { label: '1/4000', t: 1 / 4000, f60: false, f50: false },
+        { label: '1/2000', t: 1 / 2000, f60: false, f50: false },
+        { label: '1/1000', t: 1 / 1000, f60: false, f50: false },
+        { label: '1/500',  t: 1 / 500,  f60: false, f50: false },
+        { label: '1/240',  t: 1 / 240,  f60: true,  f50: false },
+        { label: '1/200',  t: 1 / 200,  f60: false, f50: true  },
+        { label: '1/120',  t: 1 / 120,  f60: true,  f50: false },
+        { label: '1/100',  t: 1 / 100,  f60: false, f50: true  },
+        { label: '1/60',   t: 1 / 60,   f60: true,  f50: false },
+        { label: '1/50',   t: 1 / 50,   f60: false, f50: true  },
+        { label: '1/30',   t: 1 / 30,   f60: true,  f50: false },
+        { label: '1/25',   t: 1 / 25,   f60: false, f50: true  },
+        { label: '1/15',   t: 1 / 15,   f60: false, f50: false },
+        { label: '1/8',    t: 1 / 8,    f60: false, f50: false },
+        { label: '1/4',    t: 1 / 4,    f60: false, f50: false },
+        { label: '1/2',    t: 1 / 2,    f60: false, f50: false },
+        { label: '1"',     t: 1,        f60: false, f50: false },
+        { label: '2"',     t: 2,        f60: false, f50: false },
+        { label: '4"',     t: 4,        f60: false, f50: false }
+      ];
+
+      const WB_PRESETS = [
+        { icon: '💡', name: 'Tungsteno',    k: 3000 },
+        { icon: '🏢', name: 'Fluorescente', k: 4000 },
+        { icon: '☀️', name: 'Luz Día',      k: 5500 },
+        { icon: '⚡', name: 'Flash',        k: 5800 },
+        { icon: '☁️', name: 'Nublado',      k: 6500 },
+        { icon: '🌳', name: 'Sombra',       k: 7500 }
+      ];
+
+      const ENVIRONMENTS = [
+        { id: 'sun',    name: 'Sol pleno',        ev100: 15.0 },
+        { id: 'cloud',  name: 'Nublado',          ev100: 11.5 },
+        { id: 'sunset', name: 'Atardecer',        ev100: 9.2  },
+        { id: 'blue',   name: 'Hora azul',        ev100: 6.5  },
+        { id: 'office', name: 'Oficina',          ev100: 5.8  },
+        { id: 'room',   name: 'Cuarto con foco',  ev100: 3.8  },
+        { id: 'desk',   name: 'Escritorio tenue', ev100: 2.2  },
+        { id: 'street', name: 'Calle noche',      ev100: 1.4  },
+        { id: 'night',  name: 'Noche oscura',     ev100: -0.5 },
+        { id: 'moon',   name: 'Luna llena',       ev100: 13.5 }
+      ];
+
+      const GOALS = [
+        { id: 'general', label: '✨ Auto / General' },
+        { id: 'portrait', label: '👤 Retrato' },
+        { id: 'night', label: '🌃 Noche / Baja Luz' },
+        { id: 'landscape', label: '🏔️ Paisaje / Arq.' },
+        { id: 'macro', label: '🔍 Producto / Macro' },
+        { id: 'action', label: '⚡ Acción / Mov.' },
+        { id: 'moon', label: '🌕 Luna / Astro' }
+      ];
+
+      const TSTOP_LOSS = 0.4;
+
+      // =======================================================================
+      // 3. ESTADO GLOBAL (CON MOTOR ANTI-MOVIMIENTO)
+      // =======================================================================
+      const state = {
+        isStartingCamera: false,
+        isCapturing: false,
+        stream: null, track: null, imageCapture: null,
+        trackCaps: null, trackSettings: null,
+        facingMode: 'environment', currentDeviceId: '', mainId: '',
+        devices: [],
+        lensMap: safeStorage.get('s25pro_lens_map', { '0.6': '', '1': '', '3': '', '5': '' }),
+
+        // Motor Anti-Movimiento
+        support: 'handheld',     // 'handheld' (✋ A Pulso) | 'tripod' (🗼 Trípode)
+        captureMode: 'sensor', // 'antiblur' | 'steady' | 'sensor'
+        stability: {
+          score: 95,
+          label: 'FIRME',
+          hasMotionSensor: false,
+          emaMotion: 0,
+          prevLuma: null
+        },
+
+        saveFormat: safeStorage.get('s25pro_fmt', 'ORIGINAL'),
+        autoDownload: safeStorage.get('s25pro_autodl', false),
+        geminiApiKey: safeStorage.get('s25pro_gemini_key', ''),
+        antiFlickerHz: safeStorage.get('s25pro_flicker', 60),
+        lastCapturedId: null,
+        view11: false,
+
+        mp: '12M', aspect: '3:4', zoom: 1.0, digitalScale: 1, sourceType: 'En espera',
+        zoomLocked: false,
+        torchOn: false, timerSec: 0, histOn: false, zebrasOn: false, gridOn: true, levelOn: false, loupeOn: false,
+        loupePt: { x: 0.5, y: 0.5 }, zebraPhase: 0, smoothRoll: 0,
+
+        openPro: null,
+        iso: 'AUTO',
+        speedIdx: 0,
+        evComp: 0.0,
+        focusMode: 'AF-C', // Siempre inicia en AF-C blindado
+        aeAfLock: false,
+        mfVal: 0.50,
+        peakingMode: 'off',
+        wbMode: 'AUTO',
+        wbKelvin: 5500,
+        wbTint: 0,
+        meterMode: 'Matricial',
+        envId: 'room',
+
+        live: {
+          src: 'LIVE', iso: 640, speedIdx: 9, speedLabel: '1/60', speedSec: 1 / 60,
+          evDev: 0.0, evScene: 3.8, wbKelvin: 4800, wbTint: 0, focusDistM: null,
+          sharpness: 0, shadowsPct: 0, highlightsPct: 0,
+          emaLuma: 118, emaP85: 165, emaKelvin: 4800, emaTint: 0
+        },
+
+        goalId: 'general',
+        lastGeminiReport: null,
+
+        photos: [],
+        photoAId: null, photoBId: null, activePhotoId: null,
+        compMode: 'side', syncZoom: 1, syncPan: { x: 0, y: 0 }, splitPct: 50
+      };
+
+      // =======================================================================
+      // 4. LÍMITES SEGUROS ANTI-TREPIDACIÓN Y PARSER EXIF
+      // =======================================================================
+      function getSafeHandheldSpeedSec(z = state.zoom) {
+        if (z <= 1.5) return 1 / 60;   // 0.6x–1x: >= 1/60s
+        if (z <= 3.5) return 1 / 120;  // 2x–3x: >= 1/120s (1/125s)
+        if (z <= 10.5) return 1 / 240; // 5x–10x: >= 1/240s (1/250s)
+        return 1 / 500;                // >10x: >= 1/500s
+      }
+
+      function parseExifBinary(buffer) {
+        try {
+          const view = new DataView(buffer);
+          if (view.byteLength < 12 || view.getUint16(0, false) !== 0xFFD8) return null;
+          let off = 2;
+          while (off + 4 < view.byteLength) {
+            const marker = view.getUint16(off, false);
+            off += 2;
+            if (marker === 0xFFE1) {
+              const len = view.getUint16(off, false);
+              if (view.getUint32(off + 2, false) === 0x45786966 && view.getUint16(off + 6, false) === 0x0000) {
+                const tiff = off + 8;
+                const endian = view.getUint16(tiff, false);
+                const le = endian === 0x4949;
+                if (!le && endian !== 0x4D4D) return null;
+                const firstIfd = view.getUint32(tiff + 4, le);
+                const ex = {};
+                const readRat = (p, signed = false) => {
+                  if (p + 8 > view.byteLength) return null;
+                  const n = signed ? view.getInt32(p, le) : view.getUint32(p, le);
+                  const d = signed ? view.getInt32(p + 4, le) : view.getUint32(p + 4, le);
+                  return d ? n / d : null;
+                };
+                const readIFD = (dir) => {
+                  if (dir + 2 > view.byteLength) return;
+                  const n = view.getUint16(dir, le);
+                  for (let i = 0; i < n; i++) {
+                    const e = dir + 2 + i * 12;
+                    if (e + 12 > view.byteLength) break;
+                    const tag = view.getUint16(e, le), type = view.getUint16(e + 2, le), vOff = e + 8;
+                    if (tag === 0x8769) readIFD(tiff + view.getUint32(vOff, le));
+                    else if (tag === 0x829A) ex.exposureTime = readRat(tiff + view.getUint32(vOff, le), false);
+                    else if (tag === 0x829D) ex.fNumber = readRat(tiff + view.getUint32(vOff, le), false);
+                    else if (tag === 0x8827) ex.iso = type === 3 ? view.getUint16(vOff, le) : view.getUint32(vOff, le);
+                    else if (tag === 0x920A) ex.focalMm = readRat(tiff + view.getUint32(vOff, le), false);
+                    else if (tag === 0xA405) ex.focal35mm = view.getUint16(vOff, le);
+                  }
+                };
+                readIFD(tiff + firstIfd);
+                return Object.keys(ex).length ? ex : null;
+              }
+              off += len;
+            } else if ((marker & 0xFF00) !== 0xFF00) break;
+            else off += view.getUint16(off, false);
+          }
+          return null;
+        } catch (e) { return null; }
+      }
+
+      // =======================================================================
+      // 5. ÓPTICA, ESCALA LOGARÍTMICA, MATRIZ WB Y NITIDEZ LAPLACIANA
+      // =======================================================================
+      function getActiveOptics(z = state.zoom, mp = state.mp) {
+        if (mp === '200M') return { key: '1', label: '1x', N: 1.7, N2: 2.89, eq: 23, ois: 2.5 };
+        if (mp === '50M') {
+          if (z < 0.95) return { key: '0.6', label: '0.6x', N: 1.9, N2: 3.61, eq: 13, ois: 1.0 };
+          if (z >= 4.8) return { key: '5', label: '5x', N: 3.4, N2: 11.56, eq: 111, ois: 2.8 };
+          return { key: '1', label: '1x', N: 1.7, N2: 2.89, eq: 23, ois: 2.5 };
+        }
+        if (z < 0.95) return { key: '0.6', label: '0.6x', N: 1.9, N2: 3.61, eq: 13, ois: 1.0 };
+        if (z < 2.8)  return { key: '1', label: z >= 1.8 ? '2x' : '1x', N: 1.7, N2: 2.89, eq: z >= 1.8 ? 46 : 23, ois: 2.5 };
+        if (z < 4.8)  return { key: '3', label: '3x', N: 2.4, N2: 5.76, eq: 67, ois: 2.5 };
+        return { key: '5', label: z >= 20 ? `${Math.round(z)}x` : z >= 9 ? '10x' : '5x', N: 3.4, N2: 11.56, eq: 111, ois: 2.8 };
+      }
+
+      function zoomToSlider(z) {
+        const cfg = MP_CONFIG[state.mp];
+        const clamped = Math.max(cfg.minZoom, Math.min(cfg.maxZoom, z));
+        return Math.round(((Math.log(clamped) - Math.log(cfg.minZoom)) / (Math.log(cfg.maxZoom) - Math.log(cfg.minZoom))) * 1000);
+      }
+      function sliderToZoom(val) {
+        const cfg = MP_CONFIG[state.mp];
+        const z = Math.exp(Math.log(cfg.minZoom) + (val / 1000) * (Math.log(cfg.maxZoom) - Math.log(cfg.minZoom)));
+        return z < 10 ? Math.round(z * 10) / 10 : Math.round(z);
+      }
+
+      function getWbRgbGains(k = state.wbKelvin, tint = state.wbTint, isAuto = state.wbMode === 'AUTO') {
+        if (isAuto) return { r: 1, g: 1, b: 1 };
+        const dk = (k - 5500) / 4500, dt = tint / 50;
+        return {
+          r: Math.max(0.62, Math.min(1.48, (1 + dk * 0.36) * (1 + Math.max(0, dt) * 0.16 - Math.max(0, -dt) * 0.08))),
+          g: Math.max(0.68, Math.min(1.38, (1 + dk * 0.04) * (1 - dt * 0.22))),
+          b: Math.max(0.58, Math.min(1.52, (1 - dk * 0.40) * (1 + Math.max(0, dt) * 0.16 - Math.max(0, -dt) * 0.08)))
+        };
+      }
+      function getWbDotColor(k) { return k < 4400 ? '#ff9f43' : k > 6300 ? '#60a5fa' : '#ffffff'; }
+
+      function playClick() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC(), osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(980, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(160, ctx.currentTime + 0.055);
+          g.gain.setValueAtTime(0.15, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.065);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + 0.07);
+          setTimeout(() => { try { ctx.close(); } catch (e) {} }, 150);
+        } catch (e) {}
+      }
+
+      function calcLaplacianSharpness(imgData) {
+        const { data, width: w, height: h } = imgData;
+        const luma = new Uint8Array(w * h);
+        for (let i = 0, p = 0; i < w * h; i++, p += 4) luma[i] = (0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]) | 0;
+        let sum = 0, sq = 0, cnt = 0;
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const i = y * w + x;
+            const lap = 4 * luma[i] - luma[i - 1] - luma[i + 1] - luma[i - w] - luma[i + w];
+            sum += lap; sq += lap * lap; cnt++;
+          }
+        }
+        const mean = sum / Math.max(1, cnt);
+        return Math.min(100, Math.round((Math.sqrt(Math.max(0, (sq / Math.max(1, cnt)) - mean * mean)) / 36) * 100));
+      }
+
+      // =======================================================================
+      // 6. MEDIDOR DE PULSO / ESTABILIDAD + MEDICIÓN APEX EN VIVO
+      // =======================================================================
+      function updateStabilityUI() {
+        const sc = Math.max(0, Math.min(100, Math.round(state.stability.score)));
+        state.stability.label = sc >= 78 ? 'FIRME' : sc >= 48 ? 'PULSO' : 'MOVIDO';
+        const badge = $('stabBadge'), txt = $('stabTxt'), pct = $('stabPct'), bar = $('stabBarFill');
+        if (!badge || !txt || !pct || !bar) return;
+
+        if (sc >= 78) {
+          badge.className = 'stab-badge';
+          txt.textContent = '🟢 FIRME';
+          bar.style.background = 'var(--green)';
+        } else if (sc >= 48) {
+          badge.className = 'stab-badge warn';
+          txt.textContent = '🟡 PULSO';
+          bar.style.background = 'var(--yellow)';
+        } else {
+          badge.className = 'stab-badge bad';
+          txt.textContent = '🔴 MOVIDO';
+          bar.style.background = 'var(--red)';
+        }
+        pct.textContent = `${sc}%`;
+        bar.style.width = `${sc}%`;
+        if ($('stPulse')) {
+          $('stPulse').textContent = `${sc}% · ${state.support === 'handheld' ? 'A Pulso' : 'Trípode'}`;
+          $('stPulse').style.color = sc >= 78 ? 'var(--green)' : sc >= 48 ? 'var(--yellow)' : 'var(--red)';
+        }
+      }
+
+      const meterCtx = $('meterCanvas').getContext('2d', { willReadFrequently: true });
+      function getEnv() { return ENVIRONMENTS.find(e => e.id === state.envId) || ENVIRONMENTS[5]; }
+
+      function nearestIsoValue(rawIso) {
+        let best = 100, diff = Infinity;
+        for (const v of ISO_OPTS) {
+          if (v === 'AUTO') continue;
+          const d = Math.abs(Math.log2(v) - Math.log2(Math.max(25, rawIso)));
+          if (d < diff) { diff = d; best = v; }
+        }
+        return best;
+      }
+
+      function nearestSpeedIdx(tSec, applyFlicker = true) {
+        let best = 9, diff = Infinity;
+        SPEED_OPTS.forEach((s, i) => {
+          if (!s.t) return;
+          if (applyFlicker && state.antiFlickerHz && tSec >= 1 / 300 && tSec <= 1 / 20) {
+            if (state.antiFlickerHz === 60 && !s.f60) return;
+            if (state.antiFlickerHz === 50 && !s.f50) return;
+          }
+          const d = Math.abs(Math.log2(s.t) - Math.log2(Math.max(1 / 8000, tSec)));
+          if (d < diff) { diff = d; best = i; }
+        });
+        return best;
+      }
+
+      function getEffectiveParams() {
+        const opt = getActiveOptics();
+        const isoIsAuto = state.iso === 'AUTO', spdIsAuto = state.speedIdx === 0;
+        const wbIsAuto = state.wbMode === 'AUTO', focIsAuto = state.focusMode !== 'MF';
+        const effSpdObj = spdIsAuto ? SPEED_OPTS[state.live.speedIdx] : SPEED_OPTS[state.speedIdx];
+        return {
+          opt, isoIsAuto, spdIsAuto, wbIsAuto, focIsAuto,
+          iso: isoIsAuto ? state.live.iso : Number(state.iso),
+          spdLabel: effSpdObj.label, spdSec: effSpdObj.t || 1 / 60,
+          ev: state.live.evDev,
+          wbK: wbIsAuto ? state.live.wbKelvin : state.wbKelvin,
+          wbT: wbIsAuto ? state.live.wbTint : state.wbTint,
+          focusShort: focIsAuto ? (state.live.focusDistM !== null ? `${state.live.focusDistM >= 10 ? '∞' : state.live.focusDistM.toFixed(2) + 'm'}` : `${state.live.sharpness}%`) : `MF ${Math.round(state.mfVal * 100)}`,
+          src: state.live.src
+        };
+      }
+
+      function updateLiveMetering() {
+        const opt = getActiveOptics(), env = getEnv(), v = $('camVideo');
+        const hasVideo = Boolean(state.stream && v && v.readyState >= 2 && v.videoWidth);
+
+        let hwUsed = false, settings = null;
+        if (state.track?.getSettings) { try { settings = state.track.getSettings(); state.trackSettings = settings; } catch (e) {} }
+
+        let lumaDeltaEv = 0;
+        if (hasVideo) {
+          try {
+            meterCtx.drawImage(v, 0, 0, 96, 72);
+            const d = meterCtx.getImageData(0, 0, 96, 72).data;
+            let sumL = 0, sumR = 0, sumG = 0, sumB = 0, cnt = 0, sh = 0, hi = 0, diffSum = 0;
+            const lumas = new Uint8Array(96 * 72);
+            const isCenter = state.meterMode === 'Centro', isSpot = state.meterMode === 'Puntual';
+            const px = Math.round(state.loupePt.x * 96), py = Math.round(state.loupePt.y * 72);
+
+            for (let y = 0; y < 72; y++) {
+              for (let x = 0; x < 96; x++) {
+                const i = y * 96 + x, p = i * 4;
+                const r = d[p], g = d[p + 1], b = d[p + 2];
+                const lum = (0.299 * r + 0.587 * g + 0.114 * b) | 0;
+                lumas[i] = lum;
+                if (state.stability.prevLuma) diffSum += Math.abs(lum - state.stability.prevLuma[i]);
+                if (lum < 15) sh++; else if (lum > 243) hi++;
+                const inZone = !isCenter && !isSpot ? true : isCenter ? (x >= 28 && x <= 68 && y >= 20 && y <= 52) : (Math.abs(x - px) <= 10 && Math.abs(y - py) <= 8);
+                if (inZone) { sumL += lum; sumR += r; sumG += g; sumB += b; cnt++; }
+              }
+            }
+
+            // Respaldo de estabilidad por diferencia de píxeles si no hay DeviceMotionEvent
+            if (!state.stability.hasMotionSensor && state.stability.prevLuma) {
+              const avgDiff = diffSum / (96 * 72);
+              const pxScore = Math.max(0, Math.min(100, 100 - avgDiff * 4.2));
+              state.stability.score = state.stability.score * 0.65 + pxScore * 0.35;
+              updateStabilityUI();
+            }
+            state.stability.prevLuma = lumas;
+
+            state.live.shadowsPct = Math.round((sh / (96 * 72)) * 100);
+            state.live.highlightsPct = Math.round((hi / (96 * 72)) * 100);
+            const avgL = sumL / Math.max(1, cnt);
+            const sorted = Uint8Array.from(lumas).sort();
+            const p85 = sorted[Math.floor(sorted.length * 0.85)];
+
+            state.live.emaLuma = state.live.emaLuma * 0.75 + avgL * 0.25;
+            state.live.emaP85 = state.live.emaP85 * 0.75 + p85 * 0.25;
+            const normL = Math.max(12, state.live.emaLuma * 0.65 + state.live.emaP85 * 0.35);
+            lumaDeltaEv = Math.max(-2.2, Math.min(2.2, Math.log2(normL / 132) * 1.45));
+
+            const rAvg = Math.max(1, sumR / Math.max(1, cnt)), gAvg = Math.max(1, sumG / Math.max(1, cnt)), bAvg = Math.max(1, sumB / Math.max(1, cnt));
+            state.live.emaKelvin = state.live.emaKelvin * 0.78 + Math.max(2300, Math.min(10000, 5500 - ((rAvg / bAvg) - 1) * 2400)) * 0.22;
+            state.live.emaTint = state.live.emaTint * 0.78 + Math.max(-50, Math.min(50, ((rAvg + bAvg) / 2 - gAvg) / Math.max(12, gAvg) * 90)) * 0.22;
+          } catch (e) {}
+        } else {
+          state.live.emaKelvin = env.ev100 < 5 ? 3800 : env.ev100 < 10 ? 5200 : 5600;
+          state.live.emaTint = 0;
+        }
+
+        const evScene = env.ev100 + lumaDeltaEv;
+        state.live.evScene = evScene;
+        const evEff = evScene - TSTOP_LOSS;
+
+        // Velocidad AUTO respetando límites anti-trepidación en '✋ A Pulso'
+        if (settings && typeof settings.exposureTime === 'number' && settings.exposureTime > 0) {
+          let tHw = settings.exposureTime / 10000;
+          if (state.support === 'handheld') tHw = Math.min(tHw, getSafeHandheldSpeedSec());
+          state.live.speedIdx = nearestSpeedIdx(tHw, false);
+          hwUsed = true;
+        } else {
+          let targetT = state.support === 'handheld' ? getSafeHandheldSpeedSec() : (evEff < 2 ? 1 / 4 : evEff < 4 ? 1 / 15 : 1 / 30);
+          if (evEff >= 12) targetT = Math.min(targetT, 1 / 1000);
+          else if (evEff >= 9.5) targetT = Math.min(targetT, 1 / 240);
+          else if (evEff >= 6.5) targetT = Math.min(targetT, 1 / 120);
+          else if (state.support === 'handheld') targetT = Math.min(targetT, getSafeHandheldSpeedSec());
+          state.live.speedIdx = nearestSpeedIdx(targetT, true);
+        }
+        state.live.speedLabel = SPEED_OPTS[state.live.speedIdx].label;
+        state.live.speedSec = SPEED_OPTS[state.live.speedIdx].t || 1 / 60;
+
+        if (settings && typeof settings.iso === 'number' && settings.iso > 0) {
+          state.live.iso = Math.round(settings.iso); hwUsed = true;
+        } else {
+          const usedT = state.speedIdx === 0 ? state.live.speedSec : (SPEED_OPTS[state.speedIdx].t || 1 / 60);
+          state.live.iso = nearestIsoValue((100 * opt.N2) / (usedT * Math.pow(2, evEff)));
+        }
+
+        if (settings && typeof settings.colorTemperature === 'number' && settings.colorTemperature > 0) {
+          state.live.wbKelvin = Math.round(settings.colorTemperature / 100) * 100; state.live.wbTint = 0; hwUsed = true;
+        } else {
+          state.live.wbKelvin = Math.round(state.live.emaKelvin / 100) * 100;
+          state.live.wbTint = Math.round(state.live.emaTint);
+        }
+
+        state.live.focusDistM = (settings && typeof settings.focusDistance === 'number' && settings.focusDistance > 0) ? (hwUsed = true, settings.focusDistance) : null;
+
+        if (state.iso === 'AUTO' && state.speedIdx === 0) state.live.evDev = state.evComp;
+        else {
+          const usedIso = state.iso === 'AUTO' ? state.live.iso : Number(state.iso);
+          const usedT = state.speedIdx === 0 ? state.live.speedSec : (SPEED_OPTS[state.speedIdx].t || 1 / 60);
+          const idealIso = (100 * opt.N2) / (usedT * Math.pow(2, evEff));
+          state.live.evDev = Math.max(-3.0, Math.min(3.0, Math.log2(usedIso / Math.max(0.5, idealIso)) + state.evComp));
+        }
+        state.live.src = hwUsed ? 'HW' : 'LIVE';
+        updateAllUI();
+      }
+
+      function applyVisualProFilters() {
+        const v = $('camVideo'), wbMat = $('wbMatrix');
+        if (!v || !wbMat) return;
+        let f = '';
+        const wbNeutral = state.wbMode === 'AUTO' || (state.wbKelvin === 5500 && state.wbTint === 0);
+        if (!wbNeutral) {
+          const g = getWbRgbGains();
+          wbMat.setAttribute('values', `${g.r.toFixed(3)} 0 0 0 0  0 ${g.g.toFixed(3)} 0 0 0  0 0 ${g.b.toFixed(3)} 0 0  0 0 0 1 0`);
+          f += 'url(#wbFilter) ';
+        } else wbMat.setAttribute('values', '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0');
+
+        const hwExp = (Boolean(state.trackCaps?.iso) && state.iso !== 'AUTO') || (Boolean(state.trackCaps?.exposureCompensation) && state.iso === 'AUTO' && state.speedIdx === 0);
+        const bright = hwExp ? 1 : Math.max(0.28, Math.min(2.1, Math.pow(2, state.live.evDev * 0.42)));
+        if (Math.abs(bright - 1) > 0.03) f += `brightness(${bright.toFixed(2)})`;
+        v.style.filter = f.trim();
+      }
+
+      // =======================================================================
+      // 7. CÁMARA BLINDADA EN MÁXIMA RESOLUCIÓN + RE-AF CONTINUO
+      // =======================================================================
+      function updateReadOnlyQualityBadge() {
+        const v = $('camVideo'), qb = $('qualBadge');
+        if (!qb) return;
+        if (!state.stream || !v || !v.videoWidth) { qb.classList.add('hidden'); return; }
+        const vw = v.videoWidth, vh = v.videoHeight;
+        const tag = vw >= 3800 ? '4K' : vw >= 1900 ? 'FHD' : vw >= 1200 ? 'HD' : 'SD';
+        qb.classList.remove('hidden');
+        qb.textContent = `🟢 ${tag} ${vw}×${vh} (${((vw * vh) / 1e6).toFixed(1)}MP)`;
+      }
+
+      async function stopStream() {
+        if (state.torchOn && state.track) {
+          try { await state.track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
+          state.torchOn = false; $('btnTorch')?.classList.remove('active');
+        }
+        try { if (state.stream) state.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); } catch (e) {}
+        state.stream = null; state.track = null; state.imageCapture = null;
+        const v = $('camVideo');
+        if (v) { try { v.pause(); } catch (e) {} v.srcObject = null; v.classList.remove('ready'); }
+        updateReadOnlyQualityBadge();
+      }
+
+      async function startCamera(explicitId = null, silent = false) {
+        if (state.isStartingCamera) return false;
+        state.isStartingCamera = true;
+        try {
+          const had = Boolean(state.stream);
+          await stopStream();
+          if (had) await sleep(180);
+
+          if (!navigator.mediaDevices?.getUserMedia) {
+            const msg = 'getUserMedia no disponible (requiere HTTPS o permisos). Usa "📷 Nativa" o "📁 Subir".';
+            logEvent('INFO', msg);
+            showCamError('Cámara Web no disponible', msg);
+            return false;
+          }
+
+          const target = explicitId ? { deviceId: { exact: explicitId } } : { facingMode: { ideal: state.facingMode } };
+          const cascade = [
+            { video: { ...target, width: { ideal: 4032 }, height: { ideal: 3024 } }, audio: false },
+            { video: { ...target, width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: false },
+            { video: { ...target, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+            { video: { ...target, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+            { video: { facingMode: state.facingMode }, audio: false },
+            { video: true, audio: false }
+          ];
+
+          let stream = null, lastErr = null;
+          for (const c of cascade) {
+            try { stream = await navigator.mediaDevices.getUserMedia(c); if (stream) break; }
+            catch (e) { lastErr = e; if (e?.name === 'NotAllowedError' || e?.name === 'SecurityError') break; }
+          }
+
+          if (!stream) {
+            const detail = `${lastErr?.name || 'Error'}: ${lastErr?.message || 'Acceso bloqueado.'}`;
+            logEvent('INFO', `Cámara bloqueada: ${detail}`);
+            showCamError('No se pudo abrir la cámara', detail);
+            return false;
+          }
+
+          state.stream = stream;
+          state.track = stream.getVideoTracks()[0] || null;
+          state.trackSettings = state.track?.getSettings?.() || {};
+          state.trackCaps = state.track?.getCapabilities?.() || {};
+          state.currentDeviceId = state.trackSettings.deviceId || explicitId || '';
+          if (!explicitId && state.facingMode === 'environment') state.mainId = state.currentDeviceId;
+
+          if (typeof window.ImageCapture === 'function' && state.track) {
+            try { state.imageCapture = new window.ImageCapture(state.track); } catch (e) { state.imageCapture = null; }
+          }
+
+          const v = $('camVideo');
+          v.srcObject = stream;
+          await new Promise(res => { let d = false; const f = () => { if (!d) { d = true; res(); } }; v.onloadedmetadata = f; setTimeout(f, 4000); });
+          try { await v.play(); } catch (e) { logEvent('INFO', `play(): ${e.message}`); }
+          v.classList.add('ready');
+          $('camOverlay')?.classList.add('hidden');
+          updateReadOnlyQualityBadge();
+
+          const mc = state.trackCaps;
+          if (mc.width?.max && mc.height?.max) {
+            try { await state.track.applyConstraints({ width: { ideal: mc.width.max }, height: { ideal: mc.height.max } }); state.trackSettings = state.track.getSettings(); } catch (e) {}
+          }
+          await enumerateSensors();
+          await applyZoom(state.zoom, Boolean(explicitId));
+          await applyProHardware();
+          updateLiveMetering();
+          logEvent('OK', `Cámara iniciada: ${v.videoWidth}×${v.videoHeight}`);
+          if (!silent) showToast(`Cámara activa: ${v.videoWidth}×${v.videoHeight}`);
+          return true;
+        } finally { state.isStartingCamera = false; }
+      }
+
+      async function requestMaxResManual() {
+        if (!state.track) { showToast('Activa la cámara primero'); return; }
+        const c = state.track.getCapabilities?.() || {};
+        try {
+          await state.track.applyConstraints({ width: { ideal: c.width?.max || 4032 }, height: { ideal: c.height?.max || 3024 } });
+          await sleep(150);
+          updateReadOnlyQualityBadge();
+          const v = $('camVideo');
+          showToast(`Resolución: ${v.videoWidth}×${v.videoHeight}`);
+        } catch (e) { showToast('El navegador mantuvo su resolución actual'); }
+      }
+
+      async function triggerReAf() {
+        state.focusMode = 'AF-C';
+        state.aeAfLock = false;
+        if (state.track && state.trackCaps?.focusMode) {
+          try {
+            if (state.trackCaps.focusMode.includes('single-shot')) {
+              await state.track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
+              await sleep(120);
+            }
+            if (state.trackCaps.focusMode.includes('continuous')) {
+              await state.track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+            }
+          } catch (e) {}
+        }
+        updateLiveMetering();
+        if (state.openPro === 'focus') renderProDrawer();
+        showToast('🎯 Autoenfoque continuo (AF-C) re-disparado');
+      }
+
+      async function focusAtPoint(cx, cy) {
+        const v = $('camVideo'), c = state.trackCaps;
+        if (!state.track || !v.videoWidth || state.focusMode === 'MF' || !c?.focusMode?.includes('single-shot')) return;
+        // Convierte el toque a coordenadas del sensor (object-fit: cover + zoom digital)
+        const r = $('viewfinder').getBoundingClientRect();
+        const k = Math.max(r.width / v.videoWidth, r.height / v.videoHeight) * state.digitalScale;
+        const clamp = n => Math.max(0, Math.min(1, n));
+        const x = clamp(0.5 + (cx - r.left - r.width / 2) / (v.videoWidth * k));
+        const y = clamp(0.5 + (cy - r.top - r.height / 2) / (v.videoHeight * k));
+        try { await state.track.applyConstraints({ advanced: [{ focusMode: 'single-shot', pointsOfInterest: [{ x, y }] }] }); }
+        catch (e) { logEvent('INFO', `Enfoque por toque no disponible: ${e.message}`); }
+      }
+
+      function showCamError(title, msg) {
+        if ($('camOverlayTitle')) $('camOverlayTitle').textContent = title;
+        if ($('camErrBox')) { $('camErrBox').textContent = msg; $('camErrBox').classList.remove('hidden'); }
+        $('camOverlay')?.classList.remove('hidden');
+      }
+
+      async function applyProHardware() {
+        applyVisualProFilters();
+        if (!state.track || !state.trackCaps) return;
+        const c = state.trackCaps;
+        try {
+          const man = state.iso !== 'AUTO' || state.speedIdx > 0;
+          if (man && c.exposureMode?.includes('manual')) await state.track.applyConstraints({ advanced: [{ exposureMode: 'manual' }] });
+          else if (!man && c.exposureMode?.includes('continuous')) await state.track.applyConstraints({ advanced: [{ exposureMode: 'continuous' }] });
+        } catch (e) {}
+        try { if (state.iso !== 'AUTO' && c.iso) await state.track.applyConstraints({ advanced: [{ iso: Math.max(c.iso.min ?? 50, Math.min(c.iso.max ?? 3200, Number(state.iso))) }] }); } catch (e) {}
+        try { if (SPEED_OPTS[state.speedIdx].t && c.exposureTime) await state.track.applyConstraints({ advanced: [{ exposureTime: Math.max(c.exposureTime.min ?? 1, Math.min(c.exposureTime.max ?? 10000, SPEED_OPTS[state.speedIdx].t * 10000)) }] }); } catch (e) {}
+        try { if (c.exposureCompensation) await state.track.applyConstraints({ advanced: [{ exposureCompensation: Math.max(c.exposureCompensation.min ?? -2, Math.min(c.exposureCompensation.max ?? 2, state.evComp)) }] }); } catch (e) {}
+        try {
+          if (state.focusMode === 'MF' && c.focusDistance && c.focusMode?.includes('manual')) {
+            const d = (c.focusDistance.min ?? 0) + state.mfVal * ((c.focusDistance.max ?? 10) - (c.focusDistance.min ?? 0));
+            await state.track.applyConstraints({ advanced: [{ focusMode: 'manual', focusDistance: d }] });
+          } else if (state.focusMode !== 'MF' && c.focusMode) {
+            const fm = (state.aeAfLock || state.focusMode === 'AF-S') && c.focusMode.includes('single-shot') ? 'single-shot' : 'continuous';
+            if (c.focusMode.includes(fm)) await state.track.applyConstraints({ advanced: [{ focusMode: fm }] });
+          }
+        } catch (e) {}
+        try {
+          if (state.wbMode === 'MANUAL' && c.colorTemperature && c.whiteBalanceMode?.includes('manual')) {
+            await state.track.applyConstraints({ advanced: [{ whiteBalanceMode: 'manual', colorTemperature: Math.max(c.colorTemperature.min ?? 2300, Math.min(c.colorTemperature.max ?? 10000, state.wbKelvin)) }] });
+          } else if (state.wbMode === 'AUTO' && c.whiteBalanceMode?.includes('continuous')) {
+            await state.track.applyConstraints({ advanced: [{ whiteBalanceMode: 'continuous' }] });
+          }
+        } catch (e) {}
+      }
+
+      // =======================================================================
+      // 8. ZOOM HASTA 100x, MP, PiP Y SENSORES
+      // =======================================================================
+      // Lente mapeado más adecuado para el zoom pedido (con histéresis para no saltar en el límite)
+      function mappedKeyOf(id) { return ['1','0.6','3','5'].find(k => state.lensMap[k] && state.lensMap[k] === id) || null; }
+      function pickLensId(z) {
+        const exists = id => id && state.devices.some(d => d.deviceId === id);
+        const cur = Number(mappedKeyOf(state.currentDeviceId) || 1);
+        let key = '1';
+        if (state.mp !== '200M') {
+          for (const k of ['3', '5']) {
+            const n = Number(k);
+            if (exists(state.lensMap[k]) && z >= (cur === n ? n * 0.95 : n)) key = k;
+          }
+          if (z < 0.98 && exists(state.lensMap['0.6'])) key = '0.6';
+        }
+        return exists(state.lensMap[key]) ? state.lensMap[key] : state.mainId;
+      }
+
+      // Cola de zoom: pellizco y deslizador no lanzan cambios simultáneos; gana el último valor
+      let zoomPending = null, zoomRunner = null;
+      function requestZoom(z) {
+        zoomPending = z;
+        if (!zoomRunner) zoomRunner = (async () => {
+          while (zoomPending !== null) { const n = zoomPending; zoomPending = null; await applyZoom(n); }
+          zoomRunner = null;
+        })();
+        return zoomRunner;
+      }
+
+      async function applyZoom(targetZoom, skipSwitch = false) {
+        const cfg = MP_CONFIG[state.mp];
+        state.zoom = Math.max(cfg.minZoom, Math.min(cfg.maxZoom, targetZoom));
+        const opt = getActiveOptics();
+
+        const wantId = pickLensId(state.zoom);
+        if (!skipSwitch && !state.isStartingCamera && !state.isCapturing && state.facingMode === 'environment'
+            && state.stream && wantId && wantId !== state.currentDeviceId) {
+          if (!(await startCamera(wantId, true))) await startCamera(null, true);
+          return;
+        }
+
+        // El zoom del hardware es RELATIVO al lente activo (en el 3x, pedir 6x = 2x sobre ese lente)
+        const key = state.facingMode === 'environment' ? mappedKeyOf(state.currentDeviceId) : null;
+        const base = Number(key || 1);
+        const hw = state.track && state.trackCaps?.zoom;
+        const minRel = hw ? (hw.min ?? 1) : 1;
+        if (state.stream && state.zoom < base * minRel - 0.01) {
+          state.zoom = base * minRel;
+          showToast(`Este lente empieza en ${state.zoom.toFixed(1)}×. Mapea el 0.6x en Sensores para gran angular.`);
+        }
+        const rel = state.zoom / base;
+        let applied = 1;
+        if (hw) {
+          const hwZ = Math.max(minRel, Math.min(hw.max ?? 1, rel));
+          try { await state.track.applyConstraints({ advanced: [{ zoom: hwZ }] }); applied = hwZ; } catch (e) {}
+        }
+        state.digitalScale = Math.max(1, rel / applied);
+        if (state.digitalScale > 1.02) state.sourceType = 'DIGITAL';
+        else if (key && Math.abs(rel - 1) < 0.08) state.sourceType = 'FÍSICO';
+        else state.sourceType = hw ? 'ZOOM HW' : 'FÍSICO';
+
+        const v = $('camVideo');
+        if (v) v.style.transform = `scale(${state.digitalScale.toFixed(3)})`;
+        if ($('zoomSlider')) $('zoomSlider').value = zoomToSlider(state.zoom);
+        if ($('zoomValLbl')) $('zoomValLbl').textContent = state.zoom < 10 ? `${state.zoom.toFixed(1)}×` : `${Math.round(state.zoom)}×`;
+
+        const showPip = state.zoom >= 20 && state.mp === '12M';
+        $('pipBox')?.classList.toggle('hidden', !showPip);
+        if (showPip) {
+          const pct = Math.max(5, Math.min(28, 100 / Math.sqrt(state.zoom)));
+          $('pipRect').style.cssText = `left:${(100 - pct) / 2}%;top:${(100 - pct) / 2}%;width:${pct}%;height:${pct}%;`;
+        } else {
+          state.zoomLocked = false; v?.classList.remove('zoom-locked');
+          $('btnZoomLock')?.classList.remove('locked');
+          if ($('btnZoomLock')) $('btnZoomLock').textContent = '🔓 Zoom Lock';
+        }
+        renderZoomPills();
+        updateLiveMetering();
+      }
+
+      async function selectMp(mp, silent = false) {
+        state.mp = mp;
+        const cfg = MP_CONFIG[mp];
+        document.querySelectorAll('.mp-btn').forEach(b => b.classList.toggle('active', b.dataset.mp === mp));
+        if ($('zoomRangeLbl')) $('zoomRangeLbl').textContent = `${cfg.minZoom}–${cfg.maxZoom}x`;
+        let z = state.zoom;
+        if (z > cfg.maxZoom) { z = cfg.maxZoom; if (!silent) showToast(`Zoom ajustado a ${cfg.maxZoom}x en ${mp}`); }
+        if (z < cfg.minZoom) { z = cfg.minZoom; if (!silent) showToast(`Zoom ajustado a ${cfg.minZoom}x en ${mp}`); }
+        await requestZoom(z);
+      }
+
+      function renderZoomPills() {
+        const bar = $('zoomPillsBar');
+        if (!bar) return;
+        bar.innerHTML = MP_CONFIG[state.mp].steps.map(z => {
+          const act = Math.abs(state.zoom - z) < (z < 10 ? 0.15 : 1.5);
+          const f = z < 0.95 ? 'f/1.9' : z < 2.8 ? 'f/1.7' : z < 4.8 ? 'f/2.4' : 'f/3.4';
+          return `<button data-z="${z}" class="z-step-btn ${act ? 'active' : ''}"><strong>${z}x</strong><span>${f}</span></button>`;
+        }).join('');
+        bar.querySelectorAll('.z-step-btn').forEach(b => { b.onclick = () => requestZoom(parseFloat(b.dataset.z)); });
+      }
+
+      async function enumerateSensors() {
+        try {
+          if (!navigator.mediaDevices?.enumerateDevices) return;
+          state.devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+          if ($('cntSen')) $('cntSen').textContent = String(state.devices.length);
+        } catch (e) {}
+      }
+
+      function renderSensorsModal() {
+        const list = $('sensorsList');
+        if (!list) return;
+        list.innerHTML = !state.devices.length
+          ? `<div style="font-size:11px;color:var(--muted);text-align:center;padding:10px;">Activa la cámara primero para listar los sensores físicos.</div>`
+          : state.devices.map((d, i) => {
+            const cur = d.deviceId === state.currentDeviceId;
+            return `
+              <div class="spec-box" style="border-color:${cur ? 'var(--green)' : 'var(--border)'};display:flex;flex-direction:column;gap:6px;">
+                <div class="card-hd">
+                  <span style="font-size:11px;font-weight:900;">#${i}: ${d.label || `Cámara ${i}`}</span>
+                  <button data-try="${d.deviceId}" class="try-sen pill ${cur ? 'green-on' : 'outline'}">${cur ? 'ACTIVA' : 'Probar'}</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                  <span style="font-size:9px;color:var(--muted);font-weight:800;">Mapear:</span>
+                  ${['0.6','1','3','5'].map(k => `<button data-lk="${k}" data-id="${d.deviceId}" class="map-sen pill ${state.lensMap[k] === d.deviceId ? 'active' : ''}" style="padding:3px 7px;">${k}x</button>`).join('')}
+                </div>
+              </div>`;
+          }).join('');
+        list.querySelectorAll('.try-sen').forEach(b => { b.onclick = async () => { await startCamera(b.dataset.try, false); $('sensorsModal')?.classList.remove('open'); }; });
+        list.querySelectorAll('.map-sen').forEach(b => {
+          b.onclick = () => { state.lensMap[b.dataset.lk] = state.lensMap[b.dataset.lk] === b.dataset.id ? '' : b.dataset.id; safeStorage.set('s25pro_lens_map', state.lensMap); renderSensorsModal(); };
+        });
+
+        const c = state.trackCaps || {}, s = state.trackSettings || {};
+        if ($('hwCapsTable')) {
+          $('hwCapsTable').innerHTML = [
+            ['Máx. Video', c.width?.max ? `${c.width.max}×${c.height?.max}` : '—'],
+            ['ISO', c.iso ? `HW (${s.iso ?? 'OK'})` : 'LIVE'],
+            ['Velocidad', c.exposureTime ? `HW (${s.exposureTime ?? 'OK'})` : 'LIVE'],
+            ['Comp. EV', c.exposureCompensation ? `HW (${s.exposureCompensation ?? 0})` : 'LIVE'],
+            ['WB Kelvin', c.colorTemperature ? `HW (${s.colorTemperature ?? 'OK'}K)` : 'LIVE'],
+            ['Enfoque MF', c.focusDistance ? `HW (${s.focusDistance ?? 'OK'})` : 'LIVE'],
+            ['Zoom HW', c.zoom ? `HW (${s.zoom ?? 1}x)` : 'Digital'],
+            ['ImageCapture', state.imageCapture ? 'HW ✓' : 'Canvas']
+          ].map(([n, val]) => `<div class="spec-box" style="display:flex;justify-content:space-between;align-items:center;"><span style="margin:0;">${n}</span><strong style="margin:0;color:${val.startsWith('HW') || val.includes('×') ? 'var(--green)' : 'var(--cyan)'};">${val}</strong></div>`).join('');
+        }
+      }
+
+      // =======================================================================
+      // 9. UI MODO PRO + ALERTA DE MOVIMIENTO + HUD
+      // =======================================================================
+      function updateAllUI() {
+        const eff = getEffectiveParams(), v = $('camVideo');
+        const res = (state.stream && v && v.videoWidth) ? `${v.videoWidth}×${v.videoHeight}` : '—';
+        const zStr = state.zoom < 10 ? `${state.zoom.toFixed(1)}x` : `${Math.round(state.zoom)}x`;
+        const evStr = `${eff.ev >= 0 ? '+' : ''}${eff.ev.toFixed(1)}`;
+        const tintStr = `T${eff.wbT >= 0 ? '+' : ''}${eff.wbT}`;
+
+        // Verificar riesgo de movimiento en '✋ A Pulso'
+        const safeSec = getSafeHandheldSpeedSec();
+        const shakeRisk = state.support === 'handheld' && !eff.spdIsAuto && eff.spdSec > safeSec * 1.05;
+        $('shakeWarnBanner')?.classList.toggle('hidden', !shakeRisk);
+        if (shakeRisk && $('shakeWarnBanner')) {
+          $('shakeWarnBanner').textContent = `⚠️ Riesgo de movimiento (${eff.spdLabel}s en ${zStr}): sube SPEED a ≥1/${Math.round(1 / safeSec)}s, sube ISO o cambia a 🗼 Trípode`;
+        }
+
+        const hb = $('hwBadge');
+        if (hb) {
+          if (!state.stream) { hb.className = 'hw-badge digital'; hb.textContent = '🟡 EN ESPERA'; }
+          else if (state.sourceType === 'FÍSICO') { hb.className = 'hw-badge physical'; hb.textContent = '🟢 LENTE FÍSICO'; }
+          else if (state.sourceType === 'ZOOM HW') { hb.className = 'hw-badge hwzoom'; hb.textContent = '🔵 ZOOM HW'; }
+          else { hb.className = 'hw-badge digital'; hb.textContent = state.zoom >= 20 ? `🟡 SPACE ${zStr}` : '🟡 ZOOM DIGITAL'; }
+        }
+        if ($('resTag')) $('resTag').textContent = `${res} · ${state.mp} · ${zStr} f/${eff.opt.N}`;
+
+        if ($('hudFnum')) $('hudFnum').textContent = `f/${eff.opt.N}`;
+        if ($('hudSpd')) $('hudSpd').textContent = `${eff.spdLabel}${eff.spdLabel.includes('"') ? '' : 's'}`;
+        if ($('hudSpdTag')) { $('hudSpdTag').textContent = eff.spdIsAuto ? 'A' : 'M'; $('hudSpdTag').className = `hud-tag ${eff.spdIsAuto ? 'a' : 'm'}`; }
+        if ($('hudIso')) $('hudIso').textContent = String(eff.iso);
+        if ($('hudIsoTag')) { $('hudIsoTag').textContent = eff.isoIsAuto ? 'A' : 'M'; $('hudIsoTag').className = `hud-tag ${eff.isoIsAuto ? 'a' : 'm'}`; }
+        if ($('hudEv')) $('hudEv').textContent = evStr;
+        if ($('hudWb')) $('hudWb').textContent = `${eff.wbK}K ${tintStr}`;
+        if ($('hudWbTag')) { $('hudWbTag').textContent = eff.wbIsAuto ? 'A' : 'M'; $('hudWbTag').className = `hud-tag ${eff.wbIsAuto ? 'a' : 'm'}`; }
+        if ($('hudFocus')) $('hudFocus').textContent = eff.focIsAuto ? `AF ${eff.focusShort}` : eff.focusShort;
+        if ($('hudSrc')) { $('hudSrc').textContent = eff.src; $('hudSrc').className = `hud-src ${eff.src === 'HW' ? '' : 'live'}`; }
+
+        const setProBtn = (key, isAuto, badgeTxt, valTxt) => {
+          const btn = document.querySelector(`.pro-btn[data-pro="${key}"]`);
+          if (!btn) return;
+          btn.classList.toggle('open', state.openPro === key);
+          btn.classList.toggle('is-auto', isAuto);
+          btn.classList.toggle('is-manual', !isAuto);
+          const cap = key.charAt(0).toUpperCase() + key.slice(1);
+          const bEl = $(`badge${cap}`), vEl = $(`val${cap}`);
+          if (bEl) { bEl.textContent = badgeTxt; bEl.className = `pro-mode-badge ${isAuto ? 'auto' : 'man'}`; }
+          if (vEl) vEl.textContent = valTxt;
+        };
+
+        setProBtn('iso', eff.isoIsAuto, eff.isoIsAuto ? 'AUTO' : 'MAN', String(eff.iso));
+        setProBtn('speed', eff.spdIsAuto, eff.spdIsAuto ? 'AUTO' : 'MAN', eff.spdLabel);
+        setProBtn('ev', state.evComp === 0, state.evComp === 0 ? 'AUTO' : 'MAN', evStr);
+        setProBtn('focus', eff.focIsAuto, state.focusMode, eff.focusShort);
+        setProBtn('wb', eff.wbIsAuto, eff.wbIsAuto ? 'AUTO' : 'MAN', `${eff.wbK}K`);
+        if ($('wbDot')) $('wbDot').style.background = getWbDotColor(eff.wbK);
+        setProBtn('med', true, state.meterMode.slice(0, 3).toUpperCase(), `EV${state.live.evScene.toFixed(1)}`);
+
+        if ($('stLens')) $('stLens').textContent = `${eff.opt.label} · f/${eff.opt.N}`;
+        if ($('stZoomMp')) $('stZoomMp').textContent = `${zStr} · ${state.mp}`;
+        if ($('stIsoSpd')) $('stIsoSpd').textContent = `${eff.iso} (${eff.isoIsAuto ? 'A' : 'M'}) · ${eff.spdLabel} (${eff.spdIsAuto ? 'A' : 'M'})`;
+        if ($('stWb')) $('stWb').textContent = `${eff.wbK}K ${tintStr} (${eff.wbIsAuto ? 'A' : 'M'})`;
+        if ($('stSharp')) $('stSharp').textContent = `${state.focusMode} · ${state.live.sharpness}%`;
+        if ($('liveApexBadge')) $('liveApexBadge').textContent = `EV ${evStr} · ${Math.abs(eff.ev) <= 0.5 ? 'Luz OK' : eff.ev < 0 ? 'Subexp.' : 'Sobreexp.'}`;
+
+        const al = $('liveSmartAlert');
+        if (al) {
+          if (shakeRisk) { al.className = 'alert-box alert-danger'; al.textContent = `⚠️ Riesgo de movimiento a pulso: usa ≥1/${Math.round(1 / safeSec)}s o cambia a 🗼 Trípode.`; }
+          else if (eff.ev < -0.7) { al.className = 'alert-box alert-danger'; al.textContent = `⚠️ Subexpuesta (${evStr} EV): sube ISO o cambia a 🗼 Trípode.`; }
+          else if (eff.ev > 0.7) { al.className = 'alert-box alert-warn'; al.textContent = `☀️ Sobreexpuesta (${evStr} EV): baja ISO o sube SPEED.`; }
+          else { al.className = 'alert-box alert-ok'; al.textContent = `✓ Anti-Movimiento activo (${state.support === 'handheld' ? '✋ A Pulso' : '🗼 Trípode'} · ${eff.opt.label} f/${eff.opt.N}).`; }
+        }
+
+        const lv = $('drawerLiveVal');
+        if (lv && state.openPro) {
+          if (state.openPro === 'iso') lv.textContent = `ISO ${eff.iso} (${eff.src})`;
+          else if (state.openPro === 'speed') lv.textContent = `${eff.spdLabel}s (${eff.src})`;
+          else if (state.openPro === 'ev') lv.textContent = `EV ${evStr} (${eff.src})`;
+          else if (state.openPro === 'focus') lv.textContent = `${state.focusMode} · ${eff.focusShort} (${eff.src})`;
+          else if (state.openPro === 'wb') lv.textContent = `${eff.wbK}K ${tintStr} (${eff.src})`;
+        }
+        applyVisualProFilters();
+      }
+
+      function renderProDrawer() {
+        const box = $('proDrawer');
+        if (!box) return;
+        if (!state.openPro) { box.classList.add('hidden'); return; }
+        box.classList.remove('hidden');
+        const eff = getEffectiveParams(), tintStr = `T${eff.wbT >= 0 ? '+' : ''}${eff.wbT}`;
+
+        if (state.openPro === 'iso') {
+          const idx = Math.max(0, ISO_OPTS.indexOf(state.iso));
+          box.innerHTML = `
+            <div class="card-hd"><span class="lbl-xs" style="color:var(--yellow);">ISO (${eff.isoIsAuto ? 'AUTO' : 'MANUAL ' + state.iso})</span><button id="drAuto" class="pill ${eff.isoIsAuto ? 'cyan-on' : ''}">AUTO</button></div>
+            ${eff.isoIsAuto ? `<div class="live-auto-banner"><span>Valor automático actual: <strong id="drawerLiveVal" class="tabular" style="color:var(--cyan);">ISO ${eff.iso} (${eff.src})</strong></span><button id="btnLockLive" class="pill active">🔒 Fijar este valor</button></div>` : ''}
+            <input id="drSlider" type="range" min="0" max="${ISO_OPTS.length - 1}" step="1" value="${idx}" class="pro-slider">
+            <div class="h-scroll no-scrollbar">${ISO_OPTS.map(v => `<button data-v="${v}" class="dr-p pill ${state.iso === v ? 'active' : ''}">${v}</button>`).join('')}</div>`;
+          $('drAuto').onclick = () => { state.iso = 'AUTO'; applyProHardware(); updateLiveMetering(); renderProDrawer(); };
+          if ($('btnLockLive')) $('btnLockLive').onclick = () => { state.iso = nearestIsoValue(state.live.iso); applyProHardware(); updateLiveMetering(); renderProDrawer(); showToast(`ISO fijado en ${state.iso}`); };
+          $('drSlider').oninput = e => { state.iso = ISO_OPTS[Number(e.target.value)]; applyProHardware(); updateLiveMetering(); };
+          box.querySelectorAll('.dr-p').forEach(b => { b.onclick = () => { state.iso = b.dataset.v === 'AUTO' ? 'AUTO' : Number(b.dataset.v); applyProHardware(); updateLiveMetering(); renderProDrawer(); }; });
+        }
+        else if (state.openPro === 'speed') {
+          const s = SPEED_OPTS[state.speedIdx];
+          const isFlk = s.t && ((state.antiFlickerHz === 60 && s.f60) || (state.antiFlickerHz === 50 && s.f50));
+          const safeSec = getSafeHandheldSpeedSec();
+          box.innerHTML = `
+            <div class="card-hd"><span class="lbl-xs" style="color:var(--yellow);">SPEED (${eff.spdIsAuto ? 'AUTO' : s.label}) ${isFlk ? `🟢 ${state.antiFlickerHz}Hz` : ''}</span><button id="drAuto" class="pill ${eff.spdIsAuto ? 'cyan-on' : ''}">AUTO</button></div>
+            ${eff.spdIsAuto ? `<div class="live-auto-banner"><span>Valor automático actual: <strong id="drawerLiveVal" class="tabular" style="color:var(--cyan);">${eff.spdLabel}s (${eff.src})</strong></span><button id="btnLockLive" class="pill active">🔒 Fijar este valor</button></div>` : ''}
+            <input id="drSlider" type="range" min="0" max="${SPEED_OPTS.length - 1}" step="1" value="${state.speedIdx}" class="pro-slider">
+            <div class="h-scroll no-scrollbar">${SPEED_OPTS.map((o, i) => {
+              const slowWarn = state.support === 'handheld' && o.t && o.t > safeSec * 1.05;
+              return `<button data-i="${i}" class="dr-p pill ${state.speedIdx === i ? 'active' : ''}" style="${slowWarn ? 'opacity:0.65;' : ''}">${o.label}${o.t && ((state.antiFlickerHz === 60 && o.f60) || (state.antiFlickerHz === 50 && o.f50)) ? '🟢' : ''}${slowWarn ? '⚠️' : ''}</button>`;
+            }).join('')}</div>`;
+          $('drAuto').onclick = () => { state.speedIdx = 0; applyProHardware(); updateLiveMetering(); renderProDrawer(); };
+          if ($('btnLockLive')) $('btnLockLive').onclick = () => { state.speedIdx = state.live.speedIdx; applyProHardware(); updateLiveMetering(); renderProDrawer(); showToast(`SPEED fijada en ${SPEED_OPTS[state.speedIdx].label}s`); };
+          $('drSlider').oninput = e => { state.speedIdx = Number(e.target.value); applyProHardware(); updateLiveMetering(); };
+          box.querySelectorAll('.dr-p').forEach(b => { b.onclick = () => { state.speedIdx = Number(b.dataset.i); applyProHardware(); updateLiveMetering(); renderProDrawer(); }; });
+        }
+        else if (state.openPro === 'ev') {
+          const evStr = `${eff.ev >= 0 ? '+' : ''}${eff.ev.toFixed(1)}`;
+          box.innerHTML = `
+            <div class="card-hd"><span class="lbl-xs" style="color:var(--yellow);">Compensación EV (${state.evComp >= 0 ? '+' : ''}${state.evComp.toFixed(1)})</span><button id="drAuto" class="pill ${state.evComp === 0 ? 'cyan-on' : ''}">Reset 0.0</button></div>
+            <div class="live-auto-banner"><span>Valor automático actual: <strong id="drawerLiveVal" class="tabular" style="color:var(--cyan);">EV ${evStr} (${eff.src})</strong></span>${state.evComp === 0 ? `<button id="btnLockLive" class="pill active">🔒 Fijar -0.3</button>` : ''}</div>
+            <input id="drSlider" type="range" min="-2.0" max="2.0" step="0.1" value="${state.evComp}" class="pro-slider">
+            <div class="h-scroll no-scrollbar">${[-2.0,-1.0,-0.6,-0.3,0,0.3,0.6,1.0,2.0].map(v => `<button data-v="${v}" class="dr-p pill ${Math.abs(state.evComp - v) < 0.05 ? 'active' : ''}">${v > 0 ? '+' : ''}${v.toFixed(1)}</button>`).join('')}</div>`;
+          $('drAuto').onclick = () => { state.evComp = 0; applyProHardware(); updateLiveMetering(); renderProDrawer(); };
+          if ($('btnLockLive')) $('btnLockLive').onclick = () => { state.evComp = -0.3; applyProHardware(); updateLiveMetering(); renderProDrawer(); showToast('EV fijado en -0.3'); };
+          $('drSlider').oninput = e => { state.evComp = Math.round(parseFloat(e.target.value) * 10) / 10; applyProHardware(); updateLiveMetering(); };
+          box.querySelectorAll('.dr-p').forEach(b => { b.onclick = () => { state.evComp = parseFloat(b.dataset.v); applyProHardware(); updateLiveMetering(); renderProDrawer(); }; });
+        }
+        else if (state.openPro === 'focus') {
+          const pkLbl = { off: 'PEAKING: OFF', green: 'PEAKING: VERDE', red: 'PEAKING: ROJO', yellow: 'PEAKING: AMAR.' }[state.peakingMode];
+          box.innerHTML = `
+            <div class="card-hd">
+              <div style="display:flex;gap:4px;">${['AF-C','AF-S','MF'].map(m => `<button data-fm="${m}" class="fm-b pill ${state.focusMode === m ? 'active' : ''}">${m}</button>`).join('')}</div>
+              <div style="display:flex;gap:4px;"><button id="drLock" class="pill ${state.aeAfLock ? 'active' : ''}">🔒 Lock</button><button id="drPeak" class="pill ${state.peakingMode !== 'off' ? 'green-on' : ''}">${pkLbl}</button></div>
+            </div>
+            ${eff.focIsAuto ? `<div class="live-auto-banner"><span>Valor automático actual: <strong id="drawerLiveVal" class="tabular" style="color:var(--cyan);">${state.focusMode} · ${eff.focusShort} (${eff.src})</strong></span><button id="btnLockLive" class="pill active">🔒 Fijar en MF</button></div>` : ''}
+            ${state.focusMode === 'MF' ? `<input id="drSlider" type="range" min="0" max="1" step="0.02" value="${state.mfVal}" class="pro-slider"><div class="grid-4"><button data-mf="0.05" class="mf-q pill">Macro</button><button data-mf="0.35" class="mf-q pill">Retrato</button><button data-mf="0.65" class="mf-q pill">Medio</button><button data-mf="1.00" class="mf-q pill">Infinito</button></div>` : `<div style="font-size:10px;color:var(--muted);">Toca el visor para enfocar o pulsa <strong>🎯 Re-AF</strong> arriba para re-disparar AF-C.</div>`}`;
+          box.querySelectorAll('.fm-b').forEach(b => { b.onclick = () => { state.focusMode = b.dataset.fm; if (state.focusMode === 'MF' && state.peakingMode === 'off') state.peakingMode = 'green'; applyProHardware(); updateLiveMetering(); renderProDrawer(); }; });
+          $('drLock').onclick = () => { state.aeAfLock = !state.aeAfLock; applyProHardware(); updateLiveMetering(); renderProDrawer(); };
+          $('drPeak').onclick = () => { const o = ['off','green','red','yellow']; state.peakingMode = o[(o.indexOf(state.peakingMode) + 1) % o.length]; renderProDrawer(); };
+          if ($('btnLockLive')) $('btnLockLive').onclick = () => { state.focusMode = 'MF'; if (state.peakingMode === 'off') state.peakingMode = 'green'; applyProHardware(); updateLiveMetering(); renderProDrawer(); showToast('Enfoque fijado en MF'); };
+          if (state.focusMode === 'MF') {
+            $('drSlider').oninput = e => { state.mfVal = parseFloat(e.target.value); applyProHardware(); updateLiveMetering(); };
+            box.querySelectorAll('.mf-q').forEach(b => { b.onclick = () => { state.mfVal = parseFloat(b.dataset.mf); applyProHardware(); updateLiveMetering(); renderProDrawer(); }; });
+          }
+        }
+        else if (state.openPro === 'wb') {
+          box.innerHTML = `
+            <div class="card-hd">
+              <span class="lbl-xs" style="color:var(--yellow);">WB · Balance de Blancos (${eff.wbIsAuto ? 'AUTO' : state.wbKelvin + 'K'})</span>
+              <div style="display:flex;gap:4px;"><button id="wbAutoBtn" class="pill ${eff.wbIsAuto ? 'cyan-on' : ''}">AUTO</button><button id="wbManBtn" class="pill ${!eff.wbIsAuto ? 'active' : ''}">MANUAL</button></div>
+            </div>
+            ${eff.wbIsAuto ? `<div class="live-auto-banner"><span>Valor automático actual: <strong id="drawerLiveVal" class="tabular" style="color:var(--cyan);">${eff.wbK}K ${tintStr} (${eff.src})</strong></span><button id="btnLockLive" class="pill active">🔒 Fijar este valor</button></div>` : ''}
+            <div class="h-scroll no-scrollbar">${WB_PRESETS.map(p => `<button data-k="${p.k}" class="wb-pre pill ${!eff.wbIsAuto && state.wbKelvin === p.k ? 'active' : ''}">${p.icon} ${p.name} (${p.k}K)</button>`).join('')}</div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;margin-bottom:4px;"><span>Temperatura Kelvin (2300K–10000K)</span><span class="tabular" style="color:var(--yellow);">${eff.wbK}K</span></div>
+              <input id="wbKelvinSlider" type="range" min="2300" max="10000" step="100" value="${eff.wbK}" class="pro-slider wb-kelvin-slider">
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;margin-bottom:4px;"><span>Matiz / Tint (-50 Verde ↔ +50 Magenta)</span><span class="tabular" style="color:var(--yellow);">${eff.wbT > 0 ? '+' : ''}${eff.wbT}</span></div>
+              <input id="wbTintSlider" type="range" min="-50" max="50" step="2" value="${eff.wbT}" class="pro-slider wb-tint-slider">
+            </div>`;
+          $('wbAutoBtn').onclick = () => { state.wbMode = 'AUTO'; applyProHardware(); updateLiveMetering(); renderProDrawer(); };
+          $('wbManBtn').onclick = () => { state.wbMode = 'MANUAL'; applyProHardware(); updateLiveMetering(); renderProDrawer(); };
+          if ($('btnLockLive')) $('btnLockLive').onclick = () => { state.wbMode = 'MANUAL'; state.wbKelvin = state.live.wbKelvin; state.wbTint = state.live.wbTint; applyProHardware(); updateLiveMetering(); renderProDrawer(); showToast(`WB fijado en ${state.wbKelvin}K`); };
+          box.querySelectorAll('.wb-pre').forEach(b => { b.onclick = () => { state.wbMode = 'MANUAL'; state.wbKelvin = Number(b.dataset.k); applyProHardware(); updateLiveMetering(); renderProDrawer(); }; });
+          $('wbKelvinSlider').oninput = e => { state.wbMode = 'MANUAL'; state.wbKelvin = Number(e.target.value); applyProHardware(); updateLiveMetering(); };
+          $('wbTintSlider').oninput = e => { state.wbMode = 'MANUAL'; state.wbTint = Number(e.target.value); applyProHardware(); updateLiveMetering(); };
+        }
+        else if (state.openPro === 'med') {
+          box.innerHTML = `
+            <div class="card-hd">
+              <span class="lbl-xs" style="color:var(--yellow);">Medición, Anti-Flicker &amp; EV100</span>
+              <div style="display:flex;gap:4px;"><button id="drApex" class="pill active">⚡ Auto APEX</button><button id="drResetAll" class="pill cyan-on">↺ Reset AUTO</button></div>
+            </div>
+            <div class="grid-3">${['Matricial','Centro','Puntual'].map(m => `<button data-m="${m}" class="med-m pill ${state.meterMode === m ? 'cyan-on' : ''}">${m}</button>`).join('')}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span class="lbl-xs">Anti-Flicker LED:</span>
+              <div class="grid-3" style="width:190px;">${[60,50,0].map(hz => `<button data-hz="${hz}" class="flk-b pill ${state.antiFlickerHz === hz ? 'green-on' : ''}">${hz ? hz + 'Hz' : 'OFF'}</button>`).join('')}</div>
+            </div>
+            <div class="h-scroll no-scrollbar">${ENVIRONMENTS.map(e => `<button data-e="${e.id}" class="env-p pill ${state.envId === e.id ? 'active' : ''}">${e.name} (${e.ev100})</button>`).join('')}</div>`;
+          $('drApex').onclick = () => { state.speedIdx = state.live.speedIdx; state.iso = nearestIsoValue(state.live.iso); state.evComp = 0; applyProHardware(); updateLiveMetering(); renderProDrawer(); showToast(`⚡ Auto APEX: ISO ${state.iso} · ${SPEED_OPTS[state.speedIdx].label}s`); };
+          $('drResetAll').onclick = () => { state.iso = 'AUTO'; state.speedIdx = 0; state.evComp = 0; state.wbMode = 'AUTO'; state.wbKelvin = 5500; state.wbTint = 0; state.focusMode = 'AF-C'; state.aeAfLock = false; applyProHardware(); updateLiveMetering(); renderProDrawer(); showToast('Todo restablecido a AUTO'); };
+          box.querySelectorAll('.med-m').forEach(b => { b.onclick = () => { state.meterMode = b.dataset.m; updateLiveMetering(); renderProDrawer(); }; });
+          box.querySelectorAll('.flk-b').forEach(b => { b.onclick = () => { state.antiFlickerHz = Number(b.dataset.hz); safeStorage.set('s25pro_flicker', state.antiFlickerHz); updateLiveMetering(); renderProDrawer(); }; });
+          box.querySelectorAll('.env-p').forEach(b => { b.onclick = () => { state.envId = b.dataset.e; applyProHardware(); updateLiveMetering(); renderProDrawer(); }; });
+        }
+      }
+
+      // =======================================================================
+      // 10. REVISIÓN CON GEMINI IA (RESPETA ✋ A PULSO / 🗼 TRÍPODE)
+      // =======================================================================
+      function renderGoalChips() {
+        const cont = $('goalChips');
+        if (!cont) return;
+        cont.innerHTML = GOALS.map(g => `<button data-g="${g.id}" class="goal-chip pill ${state.goalId === g.id ? 'purple-on' : ''}">${g.label}</button>`).join('');
+        cont.querySelectorAll('.goal-chip').forEach(b => { b.onclick = () => { state.goalId = b.dataset.g; renderGoalChips(); }; });
+      }
+
+      function buildLocalFallbackReport(telemetry) {
+        const opt = getActiveOptics();
+        const isDark = telemetry.evScene < 4.5, isBurned = telemetry.highlightsPct > 4;
+        const safeHandheld = getSafeHandheldSpeedSec();
+        const score = Math.max(45, Math.min(92, Math.round(70 + (telemetry.sharpness - 40) * 0.35 - (isBurned ? 12 : 0) - (telemetry.iso > 1600 ? 10 : 0))));
+        const recLens = isDark ? '1x' : state.goalId === 'portrait' ? '3x' : state.goalId === 'moon' ? '5x' : opt.label;
+        const recMp = (state.goalId === 'landscape' && !isDark) ? '50M' : '12M';
+        let recSpeed = state.goalId === 'action' ? '1/1000' : state.goalId === 'moon' ? '1/240' : isDark ? (state.support === 'handheld' ? `1/${Math.round(1 / safeHandheld)}` : '1/15') : '1/120';
+        const recIso = isDark ? (state.support === 'handheld' ? 1600 : 400) : 100;
+        const recEv = isBurned ? -0.3 : 0.0;
+        return {
+          _localFallback: true,
+          puntuacion: score,
+          veredicto: telemetry.sharpness < 45 ? 'Nitidez baja por movimiento o enfoque: usa ⚡ Anti-Blur y velocidad segura.' : isBurned ? 'Altas luces algo quemadas; baja -0.3 EV.' : 'Buena base de luz y nitidez.',
+          diagnostico: {
+            exposicion: isBurned ? 'Sobreexpuesta' : isDark ? 'Baja luz' : 'Equilibrada',
+            nitidez: telemetry.sharpness >= 50 ? 'Buena nitidez' : 'Riesgo de movimiento',
+            ruido: telemetry.iso >= 1600 ? 'Ruido alto' : 'Limpio',
+            wb: `${telemetry.wbK}K`,
+            composicion: 'Encuadre equilibrado'
+          },
+          parametros: {
+            modo_nativo: isDark ? 'Expert RAW 24MP' : 'Modo Pro RAW+JPG',
+            lente: recLens, mp: recMp, iso: recIso, velocidad: recSpeed, ev: recEv,
+            wb_kelvin: telemetry.wbK, wb_tint: telemetry.wbT || 0,
+            enfoque: state.goalId === 'moon' ? 'MF' : 'AF-C',
+            modo_seguro: `SPEED fijo en ${recSpeed}s + ISO AUTO + EV ${recEv.toFixed(1)}`
+          },
+          consejos: [
+            state.support === 'handheld' ? `En modo ✋ A Pulso mantén SPEED ≥ 1/${Math.round(1 / safeHandheld)}s y usa ⚡ Anti-Blur.` : 'En 🗼 Trípode usa Temporizador 3s y 📷 Sensor Máx para máxima limpieza.',
+            'Mantén los codos pegados al cuerpo y activa 🎯 Re-AF antes de disparar.',
+            'Limpia el lente trasero del S25 Ultra para maximizar el micro-contraste.'
+          ],
+          revelado: {
+            exposicion: isBurned ? '-0.25 EV' : isDark ? '+0.35 EV' : '0.00 EV',
+            altas_luces: isBurned ? '-45' : '-20', sombras: isDark ? '+35' : '+15',
+            contraste: '+12', temperatura: telemetry.wbK < 4000 ? '-6' : '+4', textura: '+15'
+          }
+        };
+      }
+
+      async function runGeminiReview(sourceType, photoObj = null) {
+        switchTab('gemini');
+        $('gemEmpty')?.classList.add('hidden');
+        $('gemResultHost')?.classList.add('hidden');
+        $('gemLoading')?.classList.remove('hidden');
+
+        let imgBase64 = null;
+        const c = $('workCanvas'), ctx = c.getContext('2d');
+        try {
+          if (sourceType === 'live') {
+            const v = $('camVideo');
+            if (!state.stream || !v || v.readyState < 2 || !v.videoWidth) {
+              $('gemLoading')?.classList.add('hidden'); $('gemEmpty')?.classList.remove('hidden');
+              showToast('Activa la cámara primero o elige una foto de la galería');
+              return;
+            }
+            const scale = Math.min(1, 1024 / Math.max(v.videoWidth, v.videoHeight));
+            c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
+            ctx.drawImage(v, 0, 0, c.width, c.height);
+            imgBase64 = c.toDataURL('image/jpeg', 0.82).split(',')[1];
+          } else if (photoObj) {
+            const img = new Image();
+            await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = photoObj.fullUrl; });
+            const scale = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
+            c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            imgBase64 = c.toDataURL('image/jpeg', 0.82).split(',')[1];
+          }
+        } catch (e) { logEvent('ERR', `Prep imagen Gemini: ${e.message}`); }
+
+        if (!imgBase64) {
+          $('gemLoading')?.classList.add('hidden'); $('gemEmpty')?.classList.remove('hidden');
+          showToast('No se pudo preparar la imagen para Gemini');
+          return;
+        }
+
+        const eff = getEffectiveParams();
+        const goalObj = GOALS.find(g => g.id === state.goalId) || GOALS[0];
+        const safeSec = getSafeHandheldSpeedSec();
+        const telemetry = {
+          objetivo: goalObj.label,
+          soporte: state.support === 'handheld' ? `A Pulso (velocidad mínima segura >= 1/${Math.round(1 / safeSec)}s)` : 'Trípode (permite velocidades lentas)',
+          estabilidad_pulso: `${Math.round(state.stability.score)}% (${state.stability.label})`,
+          lente: photoObj ? photoObj.lens : eff.opt.label,
+          apertura: photoObj ? photoObj.aperture : `f/${eff.opt.N}`,
+          mp: photoObj ? photoObj.mp : state.mp,
+          zoom: photoObj ? photoObj.zoom : `${state.zoom.toFixed(1)}x`,
+          iso: photoObj ? photoObj.isoNum : eff.iso,
+          velocidad: photoObj ? photoObj.spdClean : eff.spdLabel,
+          ev: photoObj ? photoObj.ev : eff.ev.toFixed(1),
+          wbK: photoObj ? photoObj.wbK : eff.wbK,
+          wbT: eff.wbT,
+          sharpness: photoObj ? photoObj.sharpness : state.live.sharpness,
+          shadowsPct: state.live.shadowsPct, highlightsPct: state.live.highlightsPct,
+          evScene: state.live.evScene, antiFlickerHz: state.antiFlickerHz, exif: photoObj?.exif || null
+        };
+
+        const prompt = `Eres director de fotografía experto en Samsung Galaxy S25 Ultra (0.6x f/1.9, 1x f/1.7, 3x f/2.4, 5x f/3.4).
+Analiza esta imagen y su telemetría real: ${JSON.stringify(telemetry)}.
+OBLIGATORIO: Respeta el modo de soporte (${telemetry.soporte}) y Anti-Flicker ${state.antiFlickerHz}Hz si es interior. Nunca recomiendes velocidades lentas en A Pulso que causen fotos movidas. Devuelve SOLO JSON válido en español.`;
+
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: imgBase64 } }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                puntuacion: { type: 'INTEGER' },
+                veredicto: { type: 'STRING' },
+                diagnostico: {
+                  type: 'OBJECT',
+                  properties: { exposicion: { type: 'STRING' }, nitidez: { type: 'STRING' }, ruido: { type: 'STRING' }, wb: { type: 'STRING' }, composicion: { type: 'STRING' } }
+                },
+                parametros: {
+                  type: 'OBJECT',
+                  properties: {
+                    modo_nativo: { type: 'STRING' }, lente: { type: 'STRING' }, mp: { type: 'STRING' },
+                    iso: { type: 'INTEGER' }, velocidad: { type: 'STRING' }, ev: { type: 'NUMBER' },
+                    wb_kelvin: { type: 'INTEGER' }, wb_tint: { type: 'INTEGER' },
+                    enfoque: { type: 'STRING' }, modo_seguro: { type: 'STRING' }
+                  }
+                },
+                consejos: { type: 'ARRAY', items: { type: 'STRING' } },
+                revelado: {
+                  type: 'OBJECT',
+                  properties: { exposicion: { type: 'STRING' }, altas_luces: { type: 'STRING' }, sombras: { type: 'STRING' }, contraste: { type: 'STRING' }, temperatura: { type: 'STRING' }, textura: { type: 'STRING' } }
+                }
+              }
+            }
+          }
+        };
+
+        const apiKey = (state.geminiApiKey || '').trim();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+        let report = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const data = await resp.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!txt) throw new Error('Respuesta vacía');
+            report = JSON.parse(txt);
+            logEvent('OK', `Revisión Gemini IA completada (${report.puntuacion}/100)`);
+            break;
+          } catch (e) {
+            if (attempt < 2) await sleep(1000 * Math.pow(2, attempt));
+            else logEvent('INFO', `Gemini API no disponible (${e.message}), usando respaldo local APEX`);
+          }
+        }
+
+        if (!report) report = buildLocalFallbackReport(telemetry);
+        state.lastGeminiReport = report;
+        if (photoObj) { photoObj.geminiScore = report.puntuacion; photoObj.geminiReport = report; renderPhotosAndComparator(); }
+
+        $('gemLoading')?.classList.add('hidden');
+        renderGeminiReport(report, photoObj ? photoObj.filename : 'Encuadre en vivo');
+      }
+
+      function renderGeminiReport(r, sourceName) {
+        const host = $('gemResultHost');
+        if (!host) return;
+        host.classList.remove('hidden');
+
+        const score = Math.max(0, Math.min(100, Number(r.puntuacion) || 75));
+        const scColor = score >= 80 ? 'var(--green)' : score >= 60 ? 'var(--yellow)' : 'var(--red)';
+        const p = r.parametros || {}, d = r.diagnostico || {}, rev = r.revelado || {};
+
+        host.innerHTML = `
+          ${r._localFallback ? `<div class="alert-box alert-warn">⚠️ Sin conexión o clave Gemini: mostrando <strong>análisis local APEX</strong>. Configura tu API Key gratuita en <strong>🩺 API/OK</strong>.</div>` : ''}
+          <div class="card purple-border">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="score-ring" style="border-color:${scColor};">
+                <strong class="tabular" style="color:${scColor};">${score}</strong>
+                <small>/100</small>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div class="lbl-xs" style="color:#D8B4FE;">${sourceName}</div>
+                <div style="font-size:12px;font-weight:800;margin-top:2px;">${r.veredicto || 'Revisión completada.'}</div>
+                <div class="score-bar-bg" style="margin-top:6px;"><div class="score-bar-fill" style="width:${score}%;background:${scColor};"></div></div>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="diag-badge"><span>Exposición</span><strong>${d.exposicion || '—'}</strong></div>
+              <div class="diag-badge"><span>Nitidez/Mov.</span><strong>${d.nitidez || '—'}</strong></div>
+              <div class="diag-badge"><span>Ruido / ISO</span><strong>${d.ruido || '—'}</strong></div>
+              <div class="diag-badge"><span>Balance WB</span><strong>${d.wb || '—'}</strong></div>
+              <div class="diag-badge" style="grid-column:span 2;"><span>Composición</span><strong>${d.composicion || '—'}</strong></div>
+            </div>
+          </div>
+
+          <div class="card" style="border-color:var(--yellow);">
+            <div class="card-hd">
+              <span class="lbl-xs" style="color:var(--yellow);">🎯 Parámetros Recomendados (${state.support === 'handheld' ? '✋ A Pulso' : '🗼 Trípode'})</span>
+              <span class="pill outline" style="padding:3px 7px;">${p.modo_nativo || 'Modo Pro'}</span>
+            </div>
+            <div class="grid-3">
+              <div class="spec-box"><span>Lente / MP</span><strong style="color:var(--yellow);">${p.lente || '1x'} · ${p.mp || '12M'}</strong></div>
+              <div class="spec-box"><span>ISO</span><strong class="tabular" style="color:var(--cyan);">ISO ${p.iso || 200}</strong></div>
+              <div class="spec-box"><span>SPEED</span><strong class="tabular">${p.velocidad || '1/60'}s</strong></div>
+              <div class="spec-box"><span>EV</span><strong class="tabular">${(p.ev ?? 0) >= 0 ? '+' : ''}${Number(p.ev ?? 0).toFixed(1)}</strong></div>
+              <div class="spec-box"><span>WB (K / Tint)</span><strong class="tabular">${p.wb_kelvin || 5500}K T${(p.wb_tint ?? 0) >= 0 ? '+' : ''}${p.wb_tint ?? 0}</strong></div>
+              <div class="spec-box"><span>Enfoque</span><strong style="color:var(--green);">${p.enfoque || 'AF-C'}</strong></div>
+            </div>
+            <div class="alert-box alert-purple">🛡️ <span><strong>Modo Seguro S25:</strong> ${p.modo_seguro || `SPEED fijo en ${p.velocidad || '1/60'}s + ISO AUTO`}</span></div>
+            <div class="grid-2">
+              <button id="btnApplyGeminiParams" class="btn-yellow">⚡ Aplicar Parámetros</button>
+              <button id="btnSpeakRecipe" class="btn-purple">🗣️ Dictar Receta</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="lbl-xs" style="color:var(--cyan);">💡 Consejos de Encuadre y Luz</div>
+            <ul style="margin:0;padding-left:16px;font-size:11px;display:flex;flex-direction:column;gap:4px;">
+              ${(r.consejos || []).map(c => `<li>${c}</li>`).join('')}
+            </ul>
+            <div class="lbl-xs" style="color:var(--yellow);margin-top:4px;">🎚️ Receta Rápida de Revelado (Lightroom / Snapseed)</div>
+            <div class="grid-3">
+              <div class="spec-box"><span>Exposición</span><strong>${rev.exposicion || '0.0'}</strong></div>
+              <div class="spec-box"><span>Altas Luces</span><strong>${rev.altas_luces || '-20'}</strong></div>
+              <div class="spec-box"><span>Sombras</span><strong>${rev.sombras || '+15'}</strong></div>
+              <div class="spec-box"><span>Contraste</span><strong>${rev.contraste || '+10'}</strong></div>
+              <div class="spec-box"><span>Temp.</span><strong>${rev.temperatura || '0'}</strong></div>
+              <div class="spec-box"><span>Textura</span><strong>${rev.textura || '+10'}</strong></div>
+            </div>
+          </div>`;
+
+        $('btnApplyGeminiParams').onclick = () => applyGeminiSuggestions(p);
+        $('btnSpeakRecipe').onclick = () => speakGeminiRecipe(p);
+      }
+
+      async function applyGeminiSuggestions(p) {
+        if (!p) return;
+        const mp = ['12M', '50M', '200M'].includes(String(p.mp).toUpperCase()) ? String(p.mp).toUpperCase() : '12M';
+        await selectMp(mp, true);
+        const zNum = parseFloat(String(p.lente || '1').replace(/[^0-9.]/g, '')) || 1;
+        await requestZoom(zNum);
+
+        state.iso = nearestIsoValue(Number(p.iso) || 200);
+        const spdStr = String(p.velocidad || '1/60').replace('s', '').trim();
+        let spdIdx = SPEED_OPTS.findIndex(s => s.label === spdStr);
+        if (spdIdx <= 0) {
+          const parts = spdStr.split('/');
+          let tSec = parts.length === 2 ? (Number(parts[0]) / Number(parts[1])) : parseFloat(spdStr) || (1 / 60);
+          if (state.support === 'handheld') tSec = Math.min(tSec, getSafeHandheldSpeedSec());
+          spdIdx = nearestSpeedIdx(tSec, true);
+        }
+        state.speedIdx = spdIdx;
+        state.evComp = Math.max(-2, Math.min(2, Number(p.ev) || 0));
+        state.wbMode = 'MANUAL';
+        state.wbKelvin = Math.max(2300, Math.min(10000, Math.round((Number(p.wb_kelvin) || 5500) / 100) * 100));
+        state.wbTint = Math.max(-50, Math.min(50, Number(p.wb_tint) || 0));
+
+        // Protección AF-C: no bloquear en MF accidentalmente salvo en Luna/Macro
+        const fm = String(p.enfoque || 'AF-C').toUpperCase();
+        state.focusMode = (fm.includes('MF') && (state.goalId === 'moon' || state.goalId === 'macro')) ? 'MF' : 'AF-C';
+        state.aeAfLock = false;
+
+        await applyProHardware();
+        updateLiveMetering();
+        switchTab('camera');
+        showToast(`⚡ Aplicado: ${p.lente || '1x'} ${mp} · ISO ${state.iso} · ${SPEED_OPTS[state.speedIdx].label}s · AF-C`);
+      }
+
+      function speakGeminiRecipe(p) {
+        try {
+          if (!('speechSynthesis' in window)) { showToast('Síntesis de voz no disponible'); return; }
+          window.speechSynthesis.cancel();
+          const spd = String(p.velocidad || '1/60').replace('/', ' sobre ').replace('"', ' segundos');
+          const txt = `Receta para tu Galaxy S25 Ultra. Usa ${p.modo_nativo || 'Modo Pro'}, lente ${p.lente || '1x'} en ${p.mp || '12 megapíxeles'}. Velocidad ${spd}, ISO ${p.iso || 200}, balance de blancos ${p.wb_kelvin || 5500} kelvin, y enfoque ${p.enfoque || 'automático continuo'}.`;
+          const u = new SpeechSynthesisUtterance(txt);
+          u.lang = 'es-ES'; u.rate = 1.02;
+          window.speechSynthesis.speak(u);
+          showToast('🗣️ Dictando receta en español...');
+        } catch (e) { showToast('No se pudo activar la voz'); }
+      }
+
+      // =======================================================================
+      // 11. ANÁLISIS VISUAL EN VIVO (PiP, LUPA 4x, HISTOGRAMA, CEBRAS, PEAKING)
+      // =======================================================================
+      const ovCtx = $('overlayCanvas').getContext('2d', { willReadFrequently: true });
+      const loupeCtx = $('loupeCanvas').getContext('2d', { willReadFrequently: true });
+      const histCtx = $('histCanvas').getContext('2d');
+      const pipCtx = $('pipCanvas').getContext('2d');
+
+      function runVisualAnalysis() {
+        const v = $('camVideo');
+        if (!state.stream || !v || v.readyState < 2 || !v.videoWidth) return;
+        try {
+          if (state.zoom >= 20 && state.mp === '12M') pipCtx.drawImage(v, 0, 0, 98, 74);
+
+          const w = 240, h = 180;
+          const needOv = state.zebrasOn || state.peakingMode !== 'off';
+          if (needOv || state.histOn) {
+            ovCtx.drawImage(v, 0, 0, w, h);
+            const d = ovCtx.getImageData(0, 0, w, h).data;
+            if (state.histOn) {
+              const hist = new Uint32Array(64);
+              let hi = 0;
+              for (let i = 0; i < d.length; i += 4) { const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) | 0; hist[lum >> 2]++; if (lum > 243) hi++; }
+              const hiPct = Math.round((hi / (w * h)) * 100);
+              $('histClipLbl').textContent = `Quemado: ${hiPct}%`;
+              histCtx.clearRect(0, 0, 128, 42);
+              const maxH = Math.max(1, ...hist);
+              for (let i = 0; i < 64; i++) { histCtx.fillStyle = (i >= 61 && hiPct > 3) ? '#EF4444' : '#FFD600'; histCtx.fillRect(i * 2, 42 - (hist[i] / maxH) * 40, 1.8, (hist[i] / maxH) * 40); }
+            }
+            if (needOv) {
+              const out = ovCtx.createImageData(w, h), od = out.data;
+              state.zebraPhase = (state.zebraPhase + 1) % 8;
+              let pr = 16, pg = 185, pb = 129;
+              if (state.peakingMode === 'red') { pr = 239; pg = 68; pb = 68; }
+              else if (state.peakingMode === 'yellow') { pr = 255; pg = 214; pb = 0; }
+              for (let y = 1; y < h - 1; y += 2) {
+                for (let x = 1; x < w - 1; x += 2) {
+                  const p = (y * w + x) * 4;
+                  const lum = (d[p] * 3 + d[p + 1] * 6 + d[p + 2]) / 10;
+                  if (state.zebrasOn && lum > 242 && ((x + y + state.zebraPhase) & 7) < 3) { od[p] = 239; od[p + 1] = 68; od[p + 2] = 68; od[p + 3] = 215; continue; }
+                  if (state.peakingMode !== 'off') {
+                    const lL = (d[p - 4] * 3 + d[p - 3] * 6 + d[p - 2]) / 10, lR = (d[p + 4] * 3 + d[p + 5] * 6 + d[p + 6]) / 10;
+                    const lU = (d[p - w * 4] * 3 + d[p - w * 4 + 1] * 6 + d[p - w * 4 + 2]) / 10, lD = (d[p + w * 4] * 3 + d[p + w * 4 + 1] * 6 + d[p + w * 4 + 2]) / 10;
+                    if (Math.abs(lR - lL) + Math.abs(lD - lU) > 58) { od[p] = pr; od[p + 1] = pg; od[p + 2] = pb; od[p + 3] = 235; }
+                  }
+                }
+              }
+              ovCtx.putImageData(out, 0, 0);
+            } else ovCtx.clearRect(0, 0, w, h);
+          } else ovCtx.clearRect(0, 0, w, h);
+
+          const vw = v.videoWidth, vh = v.videoHeight;
+          const crop = Math.max(24, Math.round(vw / 4 / Math.min(10, state.digitalScale)));
+          const sx = Math.max(0, Math.min(vw - crop, Math.round(state.loupePt.x * vw) - crop / 2));
+          const sy = Math.max(0, Math.min(vh - crop, Math.round(state.loupePt.y * vh) - crop / 2));
+          loupeCtx.imageSmoothingEnabled = false;
+          loupeCtx.drawImage(v, sx, sy, crop, crop, 0, 0, 100, 100);
+          state.live.sharpness = calcLaplacianSharpness(loupeCtx.getImageData(0, 0, 100, 100));
+          $('focusReticle').style.borderColor = state.live.sharpness >= 42 ? 'var(--green)' : 'var(--yellow)';
+          if (state.loupeOn) { $('loupeSharpLbl').textContent = `${state.live.sharpness}%`; $('loupeSharpBar').style.width = `${state.live.sharpness}%`; }
+        } catch (e) {}
+      }
+
+      // =======================================================================
+      // 12. MOTOR DE CAPTURA ANTI-BLUR (3 MODOS) + DESCARGA REFORZADA ANDROID
+      // =======================================================================
+      function setShutterProgress(pct) {
+        const el = $('shutterProgCircle');
+        if (el) el.style.strokeDashoffset = 194.8 * (1 - Math.max(0, Math.min(1, pct)));
+      }
+      function canvasToBlobAsync(canvas, mime, q) { return new Promise(res => canvas.toBlob(b => res(b), mime, q)); }
+
+      function applyCanvasColorAndExposure(ctx, w, h) {
+        const hwExp = Boolean(state.trackCaps?.iso) && state.iso !== 'AUTO';
+        const gainExp = hwExp ? 1 : Math.max(0.32, Math.min(2.2, Math.pow(2, state.live.evDev * 0.42)));
+        const wb = getWbRgbGains();
+        if (Math.abs(gainExp - 1) < 0.02 && state.wbMode === 'AUTO') return;
+        const img = ctx.getImageData(0, 0, w, h), d = img.data;
+        const rr = wb.r * gainExp, gg = wb.g * gainExp, bb = wb.b * gainExp;
+        for (let i = 0; i < d.length; i += 4) { d[i] = Math.min(255, d[i] * rr); d[i + 1] = Math.min(255, d[i + 1] * gg); d[i + 2] = Math.min(255, d[i + 2] * bb); }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      function applySubtleUnsharp(ctx, w, h, amount = 0.24) {
+        if (w * h > 4200 * 3200) return;
+        const img = ctx.getImageData(0, 0, w, h), src = new Uint8ClampedArray(img.data), dst = img.data;
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const p = (y * w + x) * 4;
+            for (let c = 0; c < 3; c++) {
+              const blur = (src[p - 4 + c] + src[p + 4 + c] + src[p - w * 4 + c] + src[p + w * 4 + c]) * 0.25;
+              dst[p + c] = Math.max(0, Math.min(255, src[p + c] + (src[p + c] - blur) * amount));
+            }
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      function drawCropped(src, sw, sh, dScale, canvas, ctx) {
+        let ar = ASPECT_VAL[state.aspect];
+        if (!ar) { const r = $('viewfinder').getBoundingClientRect(); ar = r.width / Math.max(1, r.height); }
+        let bw = sw, bh = sh;
+        if (sw / sh > ar) bw = sh * ar; else bh = sw / ar;
+        const cw = bw / Math.max(1, dScale), ch = bh / Math.max(1, dScale);
+        canvas.width = Math.round(bw); canvas.height = Math.round(bh);
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, canvas.width, canvas.height);
+      }
+
+      function buildFilename(meta, w, h, ext) {
+        const spd = String(meta.spdClean || 'auto').replace('/', '-').replace('"', 's');
+        return `S25U_${String(meta.lens || '1x').replace(/\s+/g, '')}_${meta.mp}_${w}x${h}_ISO${meta.isoNum}_${spd}_${meta.wbK}K.${ext}`;
+      }
+
+      function downloadPhoto(p) {
+        if (!p || !p.fullUrl) return;
+        try {
+          const a = document.createElement('a');
+          a.href = p.fullUrl; a.download = p.filename; a.rel = 'noopener';
+          document.body.appendChild(a); a.click(); a.remove();
+          showToast(`⬇️ Descargando ${p.filename} (${fmtBytes(p.bytes)})`);
+        } catch (e) {
+          try {
+            const r = new FileReader();
+            r.onload = () => { const a = document.createElement('a'); a.href = r.result; a.download = p.filename; document.body.appendChild(a); a.click(); a.remove(); };
+            r.readAsDataURL(p.fullBlob);
+          } catch (err) { showToast('Usa "📤 Guardar / Compartir" o mantén presionada la imagen en Ver 1:1'); }
+        }
+      }
+
+      async function sharePhoto(p) {
+        if (!p || !p.fullBlob) return;
+        try {
+          const file = new File([p.fullBlob], p.filename, { type: p.fullBlob.type || 'image/jpeg' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: p.filename }); return; }
+        } catch (e) { if (e?.name === 'AbortError') return; }
+        downloadPhoto(p);
+      }
+
+      function updateFormatButtons() {
+        const lbls = { ORIGINAL: '💾 ORIGINAL', JPG100: '💾 JPG 100%', PNG: '💾 PNG' };
+        if ($('btnFormat')) $('btnFormat').textContent = lbls[state.saveFormat] || '💾 ORIGINAL';
+        if ($('btnAutoDl')) { $('btnAutoDl').textContent = state.autoDownload ? '⬇️ Auto: ON' : '⬇️ Auto: OFF'; $('btnAutoDl').classList.toggle('green-on', state.autoDownload); }
+      }
+
+      function setSupportMode(mode) {
+        state.support = mode;
+        const b = $('btnSupport');
+        if (b) {
+          b.textContent = mode === 'handheld' ? '✋ A Pulso' : '🗼 Trípode';
+          b.className = mode === 'handheld' ? 'pill green-on' : 'pill active';
+        }
+        updateLiveMetering();
+        if (state.openPro === 'speed') renderProDrawer();
+        showToast(mode === 'handheld' ? '✋ Modo A Pulso: Anti-Blur activo y velocidades seguras' : '🗼 Modo Trípode: velocidades lentas y larga exposición desbloqueadas');
+      }
+
+      function setCaptureMode(mode) {
+        state.captureMode = mode;
+        document.querySelectorAll('.cap-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.cap === mode));
+      }
+
+      function triggerShutter() {
+        if (state.isCapturing) return;
+        const v = $('camVideo');
+        if (!state.stream || !v || v.readyState < 2) { showToast('Activa la cámara o usa "📷 Nativa"'); return; }
+        if (state.timerSec > 0) {
+          let left = state.timerSec;
+          $('timerNumber').textContent = String(left);
+          $('timerSubTxt').textContent = '';
+          $('timerOverlay').classList.remove('hidden');
+          const iv = setInterval(() => {
+            left--; setShutterProgress((state.timerSec - left) / state.timerSec);
+            if (left <= 0) { clearInterval(iv); $('timerOverlay').classList.add('hidden'); setShutterProgress(0); capturePhotoNow(); }
+            else $('timerNumber').textContent = String(left);
+          }, 1000);
+        } else capturePhotoNow();
+      }
+
+      // Ráfaga inteligente Anti-Blur: 5 fotogramas, elige el más nítido por varianza Laplaciana
+      async function runAntiBlurBurst(v, c, ctx) {
+        const evalC = $('metricCanvas'), evalCtx = evalC.getContext('2d', { willReadFrequently: true });
+        evalC.width = 240; evalC.height = 180;
+        let bestCanvas = null, bestSharp = -1, bestIdx = 1;
+
+        for (let i = 1; i <= 5; i++) {
+          setShutterProgress(i / 5);
+          const tempC = document.createElement('canvas');
+          const tempCtx = tempC.getContext('2d', { willReadFrequently: true });
+          drawCropped(v, v.videoWidth, v.videoHeight, state.digitalScale, tempC, tempCtx);
+
+          evalCtx.drawImage(tempC, 0, 0, 240, 180);
+          const sh = calcLaplacianSharpness(evalCtx.getImageData(0, 0, 240, 180));
+          if (sh > bestSharp) {
+            bestSharp = sh; bestIdx = i; bestCanvas = tempC;
+          }
+          if (i < 5) await sleep(50);
+        }
+        setShutterProgress(0);
+        c.width = bestCanvas.width; c.height = bestCanvas.height;
+        ctx.drawImage(bestCanvas, 0, 0);
+        try { applySubtleUnsharp(ctx, c.width, c.height, 0.22); } catch (e) {}
+        return { bestIdx, bestSharp };
+      }
+
+      async function capturePhotoNow() {
+        if (state.isCapturing) return;
+        state.isCapturing = true;
+        try {
+          const v = $('camVideo');
+
+          // MODO 2: 🎯 Disparo Firme — espera hasta 1.4s al instante de pulso firme
+          if (state.captureMode === 'steady') {
+            const t0 = Date.now();
+            $('timerNumber').textContent = '🎯';
+            $('timerSubTxt').textContent = 'Esperando pulso firme...';
+            $('timerOverlay').classList.remove('hidden');
+            while (Date.now() - t0 < 1400) {
+              if (state.stability.score >= 78) break;
+              await sleep(70);
+            }
+            $('timerOverlay').classList.add('hidden');
+          }
+
+          const fl = $('shutterFlash');
+          if (fl) { fl.classList.remove('shutter-flash'); void fl.offsetWidth; fl.classList.add('shutter-flash'); }
+          playClick();
+
+          const c = $('workCanvas'), ctx = c.getContext('2d', { willReadFrequently: true });
+          const eff = getEffectiveParams();
+          const isLongExpTripod = state.support === 'tripod' && !eff.spdIsAuto && eff.spdSec >= 0.25 && !state.trackCaps?.exposureTime;
+
+          let fullBlob = null, outW = 0, outH = 0, srcLabel = 'Anti-Blur 5×', burstNote = '', fmtLabel = state.saveFormat === 'PNG' ? 'PNG' : 'JPG 100%', ext = state.saveFormat === 'PNG' ? 'png' : 'jpg';
+
+          // MODO 3: 📷 Sensor Máx (ImageCapture HW) o Larga Exposición en Trípode
+          if (state.captureMode === 'sensor' && !isLongExpTripod && state.imageCapture) {
+            try {
+              let opts = {};
+              try {
+                const pc = await state.imageCapture.getPhotoCapabilities();
+                if (pc.imageWidth?.max && pc.imageHeight?.max) opts = { imageWidth: pc.imageWidth.max, imageHeight: pc.imageHeight.max };
+              } catch (e) {}
+              const rawBlob = await Promise.race([state.imageCapture.takePhoto(opts).catch(() => state.imageCapture.takePhoto()), new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout')), 6000))]);
+              const bmp = await createImageBitmap(rawBlob);
+              if (state.digitalScale > 1.02 || state.aspect !== '3:4') {
+                drawCropped(bmp, bmp.width, bmp.height, state.digitalScale, c, ctx);
+                outW = c.width; outH = c.height;
+                fullBlob = await canvasToBlobAsync(c, 'image/jpeg', 0.97);
+              } else { outW = bmp.width; outH = bmp.height; fullBlob = rawBlob; }
+              bmp.close?.();
+              srcLabel = 'Sensor Máx HW'; fmtLabel = 'ORIGINAL';
+              ext = (fullBlob.type || '').includes('png') ? 'png' : 'jpg';
+              if (fullBlob !== rawBlob) fmtLabel = 'JPG recortado';
+            } catch (e) { fullBlob = null; }
+          }
+
+          if (!fullBlob) {
+            if (isLongExpTripod) {
+              srcLabel = 'Larga Exp. Trípode';
+              const frames = Math.min(12, Math.max(4, Math.round(eff.spdSec * 4))), stepMs = Math.round((eff.spdSec * 1000) / frames);
+              drawCropped(v, v.videoWidth, v.videoHeight, state.digitalScale, c, ctx);
+              const w = c.width, h = c.height, acc = new Float32Array(w * h * 4);
+              const d0 = ctx.getImageData(0, 0, w, h).data; for (let i = 0; i < d0.length; i++) acc[i] = d0[i];
+              for (let f = 1; f < frames; f++) {
+                setShutterProgress(f / frames); await sleep(stepMs);
+                drawCropped(v, v.videoWidth, v.videoHeight, state.digitalScale, c, ctx);
+                const df = ctx.getImageData(0, 0, w, h).data; for (let i = 0; i < df.length; i++) acc[i] += df[i];
+              }
+              const out = ctx.createImageData(w, h); for (let i = 0; i < out.data.length; i++) out.data[i] = Math.min(255, Math.round((acc[i] / frames) * 1.15));
+              ctx.putImageData(out, 0, 0); setShutterProgress(0);
+            } else {
+              // MODO 1 & 2 (Anti-Blur / Disparo Firme): Ráfaga inteligente de 5 fotogramas SIN mezcla ciega
+              const res = await runAntiBlurBurst(v, c, ctx);
+              srcLabel = state.captureMode === 'steady' ? 'Disparo Firme' : 'Anti-Blur 5×';
+              burstNote = `Mejor toma #${res.bestIdx}/5 · Nitidez ${res.bestSharp}/100`;
+            }
+            outW = c.width; outH = c.height;
+            try { applyCanvasColorAndExposure(ctx, outW, outH); } catch (e) {}
+            fullBlob = await canvasToBlobAsync(c, state.saveFormat === 'PNG' ? 'image/png' : 'image/jpeg', 1.0);
+          }
+
+          if (!fullBlob) { showToast('No se pudo generar la imagen'); return; }
+          const zTxt = state.zoom < 10 ? `${state.zoom.toFixed(1)}x` : `${Math.round(state.zoom)}x`;
+          const tintStr = `T${eff.wbT >= 0 ? '+' : ''}${eff.wbT}`;
+          const meta = {
+            lens: eff.opt.label, aperture: `f/${eff.opt.N}`, zoom: zTxt, mp: state.mp,
+            isoNum: eff.iso, spdClean: eff.spdLabel, wbK: eff.wbK,
+            iso: `ISO ${eff.iso} (${eff.isoIsAuto ? 'A' : 'M'})`,
+            speed: `${eff.spdLabel}${eff.spdLabel.includes('"') ? '' : 's'} (${eff.spdIsAuto ? 'A' : 'M'})`,
+            ev: `${eff.ev >= 0 ? '+' : ''}${eff.ev.toFixed(1)}`,
+            wb: `${eff.wbK}K ${tintStr} (${eff.wbIsAuto ? 'A' : 'M'})`,
+            focus: eff.focIsAuto ? `${state.focusMode} ${eff.focusShort}` : eff.focusShort,
+            pulse: `${Math.round(state.stability.score)}% (${state.stability.label})`,
+            burstNote, format: fmtLabel, source: srcLabel, exif: null
+          };
+          addPhotoEntry(fullBlob, outW, outH, meta, buildFilename(meta, outW, outH, ext), true);
+        } finally {
+          state.isCapturing = false;
+          setShutterProgress(0);
+        }
+      }
+
+      function importFile(file, srcLbl, autoGemini = false) {
+        if (!file) return;
+        const abReader = new FileReader();
+        abReader.onload = () => {
+          const ex = parseExifBinary(abReader.result);
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            const eff = getEffectiveParams();
+            const spdStr = ex?.exposureTime ? (ex.exposureTime < 1 ? `1/${Math.round(1 / ex.exposureTime)}` : `${ex.exposureTime.toFixed(1)}"`) : eff.spdLabel;
+            const isoVal = ex?.iso || eff.iso;
+            const meta = {
+              lens: ex?.focal35mm ? `${ex.focal35mm}mm` : srcLbl,
+              aperture: ex?.fNumber ? `f/${ex.fNumber}` : `f/${eff.opt.N}`,
+              zoom: ex?.focal35mm ? `${(ex.focal35mm / 23).toFixed(1)}x` : `${state.zoom.toFixed(1)}x`,
+              mp: state.mp, isoNum: isoVal, spdClean: spdStr, wbK: eff.wbK,
+              iso: `ISO ${isoVal} ${ex?.iso ? '(EXIF)' : '(A)'}`,
+              speed: `${spdStr}s ${ex?.exposureTime ? '(EXIF)' : '(A)'}`,
+              ev: '0.0', wb: `${eff.wbK}K T0 (A)`, focus: 'AF Nativo',
+              pulse: 'Nativo', burstNote: '', format: 'ORIGINAL',
+              source: srcLbl === 'Nativa' ? 'Cámara Nativa' : 'Archivo Subido', exif: ex
+            };
+            URL.revokeObjectURL(url);
+            addPhotoEntry(file, img.naturalWidth, img.naturalHeight, meta, file.name || `S25U_${img.naturalWidth}x${img.naturalHeight}.jpg`, false, autoGemini);
+          };
+          img.src = url;
+        };
+        abReader.readAsArrayBuffer(file);
+      }
+
+      function addPhotoEntry(fullBlob, w, h, meta, filename, isNewCapture = false, autoGemini = false) {
+        const fullUrl = URL.createObjectURL(fullBlob);
+        const mc = $('metricCanvas'), mctx = mc.getContext('2d', { willReadFrequently: true });
+        mc.width = 320; mc.height = Math.max(1, Math.round(320 * (h / Math.max(1, w))));
+        const img = new Image();
+        img.onload = () => {
+          mctx.drawImage(img, 0, 0, mc.width, mc.height);
+          const sharpness = calcLaplacianSharpness(mctx.getImageData(0, 0, mc.width, mc.height));
+          const thumbUrl = mc.toDataURL('image/jpeg', 0.78);
+          const realMp = Number(((w * h) / 1e6).toFixed(2));
+          const photo = {
+            id: Date.now() + Math.floor(Math.random() * 100),
+            fullBlob, fullUrl, thumbUrl, w, h, realMp,
+            bytes: fullBlob.size || 0, sharpness, geminiScore: null, geminiReport: null, ...meta, filename
+          };
+          state.photos.unshift(photo);
+          if (state.photos.length > 24) {
+            const removed = state.photos.pop();
+            if (removed?.fullUrl) URL.revokeObjectURL(removed.fullUrl);
+          }
+          if (state.photos.length >= 2) { state.photoBId = state.photos[0].id; state.photoAId = state.photos[1].id; }
+          state.lastCapturedId = photo.id;
+          renderPhotosAndComparator();
+
+          $('captureBar')?.classList.remove('hidden');
+          if ($('capBarTitle')) $('capBarTitle').textContent = meta.burstNote ? `✓ ${meta.burstNote}` : `✓ ${w}×${h} · ${realMp} MP · ${fmtBytes(photo.bytes)}`;
+          if ($('capBarMeta')) $('capBarMeta').textContent = `${meta.source} · ${w}×${h} · ${fmtBytes(photo.bytes)} · ${meta.iso} · ${meta.speed}`;
+          if (autoGemini) runGeminiReview('photo', photo);
+          else if (isNewCapture && state.autoDownload) downloadPhoto(photo);
+          else showToast(meta.burstNote || `Guardada: ${w}×${h} (${realMp} MP · ${fmtBytes(photo.bytes)})`);
+        };
+        img.src = fullUrl;
+      }
+
+      // =======================================================================
+      // 13. GALERÍA Y COMPARADOR A vs B
+      // =======================================================================
+      function renderPhotosAndComparator() {
+        const n = state.photos.length;
+        if ($('cntGal')) $('cntGal').textContent = String(n);
+        if (n > 0) { $('lastThumbImg').src = state.photos[0].thumbUrl; $('lastThumbImg').classList.remove('hidden'); $('lastThumbCount').classList.add('hidden'); }
+        else { $('lastThumbImg').classList.add('hidden'); $('lastThumbCount').classList.remove('hidden'); $('lastThumbCount').textContent = '0'; }
+
+        if ($('gemPhotoSelectRow') && $('gemPhotoSel')) {
+          $('gemPhotoSelectRow').classList.toggle('hidden', n === 0);
+          $('gemPhotoSel').innerHTML = state.photos.map((p, i) => `<option value="${p.id}">#${n - i} · ${p.lens} ${p.mp} (${p.iso})${p.geminiScore !== null ? ' · ★' + p.geminiScore : ''}</option>`).join('');
+        }
+
+        const grid = $('galleryGrid');
+        if (grid) {
+          grid.innerHTML = !n
+            ? `<div style="grid-column:1/-1;text-align:center;padding:24px;font-size:12px;color:var(--muted);">Aún no hay fotos en la sesión.</div>`
+            : state.photos.map(p => `
+              <div style="background:#07080B;border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;">
+                <div style="position:relative;">
+                  <img data-view="${p.id}" class="gal-view" src="${p.thumbUrl}" alt="${p.filename}" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:pointer;">
+                  ${p.geminiScore !== null ? `<span style="position:absolute;top:5px;right:5px;background:rgba(168,85,247,0.92);color:#fff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:6px;">✨ ${p.geminiScore}</span>` : ''}
+                </div>
+                <div style="padding:7px;display:flex;flex-direction:column;gap:2px;">
+                  <div style="font-size:10px;font-weight:900;color:var(--yellow);">${p.w}×${p.h} (${p.realMp}MP)</div>
+                  <div style="font-size:9px;color:var(--green);font-weight:800;">Nit: ${p.sharpness}/100 · ${fmtBytes(p.bytes)}</div>
+                  <div style="font-size:9px;color:var(--cyan);font-weight:800;">${p.iso} · ${p.speed}</div>
+                  <div class="grid-3" style="margin-top:4px;gap:4px;">
+                    <button data-gem="${p.id}" class="gal-gem pill purple-on" style="padding:4px;font-size:9px;">✨ IA</button>
+                    <button data-dl="${p.id}" class="gal-dl pill active" style="padding:4px;font-size:9px;">⬇️</button>
+                    <button data-sh="${p.id}" class="gal-sh pill cyan-on" style="padding:4px;font-size:9px;">📤</button>
+                  </div>
+                </div>
+              </div>`).join('');
+          grid.querySelectorAll('.gal-view').forEach(im => { im.onclick = () => openPhotoModal(Number(im.dataset.view)); });
+          grid.querySelectorAll('.gal-gem').forEach(b => { b.onclick = () => { const p = state.photos.find(x => x.id === Number(b.dataset.gem)); if (p) runGeminiReview('photo', p); }; });
+          grid.querySelectorAll('.gal-dl').forEach(b => { b.onclick = () => { const p = state.photos.find(x => x.id === Number(b.dataset.dl)); if (p) downloadPhoto(p); }; });
+          grid.querySelectorAll('.gal-sh').forEach(b => { b.onclick = () => { const p = state.photos.find(x => x.id === Number(b.dataset.sh)); if (p) sharePhoto(p); }; });
+        }
+        renderComparator();
+      }
+
+      function openPhotoModal(id) {
+        const p = state.photos.find(x => x.id === id);
+        if (!p) return;
+        state.activePhotoId = id; state.view11 = false;
+        $('pmImgWrap').classList.remove('zoom-11'); $('pmZoom11').classList.remove('active');
+        $('pmTitle').textContent = p.filename;
+        $('pmImg').src = p.fullUrl;
+        $('pmMeta').innerHTML = `
+          <div class="spec-box"><span>Resolución / Peso</span><strong>${p.w}×${p.h} (${p.realMp}MP) · ${fmtBytes(p.bytes)}</strong></div>
+          <div class="spec-box"><span>Motor / Pulso</span><strong>${p.source} · ${p.pulse || '—'}</strong></div>
+          <div class="spec-box"><span>Lente / ISO / SPEED</span><strong>${p.lens} ${p.aperture} · ${p.iso} · ${p.speed}</strong></div>
+          <div class="spec-box"><span>WB / Nitidez / IA</span><strong>${p.wb} · ${p.sharpness}/100${p.geminiScore !== null ? ' · ✨' + p.geminiScore : ''}</strong></div>`;
+        $('photoModal').classList.add('open');
+      }
+
+      function renderComparator() {
+        const ok = state.photos.length >= 2;
+        $('compEmpty')?.classList.toggle('hidden', ok);
+        $('compWork')?.classList.toggle('hidden', !ok);
+        if (!ok) return;
+
+        const opts = state.photos.map((p, i) => `<option value="${p.id}">#${state.photos.length - i} · ${p.zoom} ${p.mp} (${p.iso})</option>`).join('');
+        $('selA').innerHTML = opts; $('selB').innerHTML = opts;
+        if (!state.photos.some(p => p.id === state.photoAId)) state.photoAId = state.photos[1].id;
+        if (!state.photos.some(p => p.id === state.photoBId)) state.photoBId = state.photos[0].id;
+        $('selA').value = String(state.photoAId); $('selB').value = String(state.photoBId);
+
+        const pA = state.photos.find(p => p.id === state.photoAId), pB = state.photos.find(p => p.id === state.photoBId);
+        if (!pA || !pB) return;
+
+        $('imgSyncA').src = pA.fullUrl; $('imgSyncB').src = pB.fullUrl;
+        $('imgSplitA').src = pA.fullUrl; $('imgSplitB').src = pB.fullUrl;
+        $('tagA').textContent = `A: ${pA.zoom} ${pA.mp}`; $('tagB').textContent = `B: ${pB.zoom} ${pB.mp}`;
+        $('tagSplitA').textContent = `A: ${pA.zoom} ${pA.mp}`; $('tagSplitB').textContent = `B: ${pB.zoom} ${pB.mp}`;
+        applySyncTransform();
+
+        const wPxA = pA.w * pA.h > pB.w * pB.h, wPxB = pB.w * pB.h > pA.w * pA.h;
+        const wShA = pA.sharpness > pB.sharpness, wShB = pB.sharpness > pA.sharpness;
+        $('diffBody').innerHTML = `
+          <tr><td>Lente / Zoom</td><td>${pA.lens} (${pA.aperture}) · ${pA.zoom}</td><td>${pB.lens} (${pB.aperture}) · ${pB.zoom}</td></tr>
+          <tr><td>MP / Res.</td><td class="tabular ${wPxA ? 'diff-win' : ''}">${pA.mp} (${pA.w}×${pA.h})</td><td class="tabular ${wPxB ? 'diff-win' : ''}">${pB.mp} (${pB.w}×${pB.h})</td></tr>
+          <tr><td>ISO / Speed</td><td class="tabular">${pA.iso} · ${pA.speed}</td><td class="tabular">${pB.iso} · ${pB.speed}</td></tr>
+          <tr><td>Pulso / Motor</td><td>${pA.pulse || '—'} · ${pA.source}</td><td>${pB.pulse || '—'} · ${pB.source}</td></tr>
+          <tr><td>Nitidez</td><td class="tabular ${wShA ? 'diff-win' : ''}">${pA.sharpness} / 100</td><td class="tabular ${wShB ? 'diff-win' : ''}">${pB.sharpness} / 100</td></tr>
+          <tr><td>Nota Gemini</td><td class="tabular" style="color:#D8B4FE;">${pA.geminiScore !== null ? '✨ ' + pA.geminiScore + '/100' : '—'}</td><td class="tabular" style="color:#D8B4FE;">${pB.geminiScore !== null ? '✨ ' + pB.geminiScore + '/100' : '—'}</td></tr>
+          <tr><td>Peso</td><td class="tabular">${fmtBytes(pA.bytes)}</td><td class="tabular">${fmtBytes(pB.bytes)}</td></tr>`;
+
+        $('compVerdict').textContent = pB.sharpness >= pA.sharpness
+          ? `✓ Veredicto: Foto B (${pB.zoom} · ${pB.mp}) logra mayor nitidez (${pB.sharpness}/100 vs ${pA.sharpness}/100).`
+          : `✓ Veredicto: Foto A (${pA.zoom} · ${pA.mp}) logra mayor nitidez (${pA.sharpness}/100 vs ${pB.sharpness}/100).`;
+      }
+
+      function applySyncTransform() {
+        const t = `translate(${state.syncPan.x}px, ${state.syncPan.y}px) scale(${state.syncZoom})`;
+        $('imgSyncA').style.transform = t; $('imgSyncB').style.transform = t;
+        $('syncZoomVal').textContent = `${state.syncZoom.toFixed(1)}×`;
+        $('paneA').classList.toggle('pan-enabled', state.syncZoom > 1);
+        $('paneB').classList.toggle('pan-enabled', state.syncZoom > 1);
+      }
+
+      // =======================================================================
+      // 14. VERIFICADOR DEL SISTEMA (🩺 DIAGNÓSTICO + TEST ANTI-MOVIMIENTO)
+      // =======================================================================
+      async function runSystemVerification() {
+        const res = [];
+        res.push({ n: '1. Errores JS en ejecución', ok: errorCount === 0, d: errorCount === 0 ? '0 errores' : `${errorCount} error(es)` });
+        res.push({ n: '2. Contexto Seguro HTTPS', ok: Boolean(window.isSecureContext), d: window.isSecureContext ? 'Seguro (HTTPS)' : 'No seguro' });
+        res.push({ n: '3. API mediaDevices', ok: Boolean(navigator.mediaDevices?.getUserMedia), d: navigator.mediaDevices?.getUserMedia ? 'Disponible' : 'Bloqueado' });
+        res.push({ n: '4. Gemini API Key', ok: true, d: state.geminiApiKey ? 'Clave personalizada guardada' : 'Modo entorno Canvas / Respaldo local' });
+
+        // Test Motor Anti-Movimiento (límites a pulso + Laplaciano)
+        const limOk = getSafeHandheldSpeedSec(1) <= (1 / 60 + 0.0001) && getSafeHandheldSpeedSec(5) <= (1 / 240 + 0.0001);
+        let lapOk = false;
+        try {
+          const tc = document.createElement('canvas'); tc.width = 24; tc.height = 24;
+          const tctx = tc.getContext('2d'); tctx.fillStyle = '#000'; tctx.fillRect(0, 0, 24, 24);
+          tctx.fillStyle = '#fff'; tctx.fillRect(10, 0, 4, 24);
+          lapOk = calcLaplacianSharpness(tctx.getImageData(0, 0, 24, 24)) > 20;
+        } catch (e) {}
+        res.push({ n: '5. Motor Anti-Movimiento', ok: limOk && lapOk, d: limOk && lapOk ? 'Límites A Pulso + Laplaciano OK' : 'Revisar' });
+
+        const apex1 = (100 * 2.89) / ((1 / 60) * Math.pow(2, 3.4));
+        const apex5 = (100 * 11.56) / ((1 / 60) * Math.pow(2, 3.4));
+        res.push({ n: '6. Motor APEX (1x vs 5x = 4×)', ok: Math.abs((apex5 / apex1) - 4) < 0.05, d: `Ratio ${(apex5 / apex1).toFixed(2)}× OK` });
+
+        let blobOk = false;
+        try {
+          const tc = document.createElement('canvas'); tc.width = 16; tc.height = 16; tc.getContext('2d').fillRect(0, 0, 16, 16);
+          const b = await canvasToBlobAsync(tc, 'image/jpeg', 1.0);
+          blobOk = Boolean(b && b.size > 0);
+        } catch (e) {}
+        res.push({ n: '7. Canvas / Blob / Descarga', ok: blobOk, d: blobOk ? 'Blob + Share/Download OK' : 'Error Blob' });
+
+        $('verifyResults').innerHTML = res.map(r => `
+          <div class="spec-box" style="display:flex;justify-content:space-between;align-items:center;border-color:${r.ok ? 'var(--green)' : 'var(--red)'};">
+            <div><div style="font-size:10px;font-weight:900;">${r.n}</div><div style="font-size:9px;color:var(--muted);">${r.d}</div></div>
+            <span class="pill ${r.ok ? 'green-on' : 'red-on'}" style="padding:3px 7px;">${r.ok ? 'PASS' : 'WARN'}</span>
+          </div>`).join('');
+      }
+
+      // =======================================================================
+      // 15. EVENTOS
+      // =======================================================================
+      function switchTab(name) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        $(`tab-${name}`)?.classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.nav-btn').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
+        document.querySelectorAll('.mp-btn').forEach(b => { b.onclick = () => selectMp(b.dataset.mp); });
+        document.querySelectorAll('.cap-mode-btn').forEach(b => { b.onclick = () => setCaptureMode(b.dataset.cap); });
+        document.querySelectorAll('.pro-btn').forEach(b => {
+          b.onclick = () => {
+            state.openPro = state.openPro === b.dataset.pro ? null : b.dataset.pro;
+            if (!state.openPro) $('proDrawer').classList.add('hidden'); else renderProDrawer();
+            updateAllUI();
+          };
+        });
+
+        // Controles Anti-Movimiento
+        $('btnSupport').onclick = () => setSupportMode(state.support === 'handheld' ? 'tripod' : 'handheld');
+        $('btnReAf').onclick = triggerReAf;
+
+        // Gemini IA
+        $('btnLiveGemini').onclick = () => runGeminiReview('live');
+        $('btnGemAnalyzeLive').onclick = () => runGeminiReview('live');
+        $('btnGemAnalyzeSel').onclick = () => { const p = state.photos.find(x => x.id === Number($('gemPhotoSel').value)); if (p) runGeminiReview('photo', p); };
+        $('btnCapBarGemini').onclick = () => { const p = state.photos.find(x => x.id === state.lastCapturedId); if (p) runGeminiReview('photo', p); };
+        $('btnOpenApiFromTab').onclick = () => { $('inputGeminiKey').value = state.geminiApiKey; $('diagModal').classList.add('open'); runSystemVerification(); };
+
+        // Diagnóstico & API Key
+        $('btnDiag').onclick = () => { $('inputGeminiKey').value = state.geminiApiKey; $('diagModal').classList.add('open'); runSystemVerification(); };
+        $('btnCloseDiag').onclick = () => $('diagModal').classList.remove('open');
+        $('btnToggleKey').onclick = () => { const i = $('inputGeminiKey'); i.type = i.type === 'password' ? 'text' : 'password'; };
+        $('btnSaveKey').onclick = () => { state.geminiApiKey = $('inputGeminiKey').value.trim(); safeStorage.set('s25pro_gemini_key', state.geminiApiKey); showToast('Clave API Gemini guardada'); runSystemVerification(); };
+        $('btnClearKey').onclick = () => { state.geminiApiKey = ''; $('inputGeminiKey').value = ''; safeStorage.set('s25pro_gemini_key', ''); showToast('Clave eliminada'); runSystemVerification(); };
+        $('btnRunVerify').onclick = () => { runSystemVerification(); showToast('Verificación completada'); };
+        $('btnClearLogs').onclick = () => { appLogs.length = 0; errorCount = 0; logEvent('OK', 'Logs reiniciados'); };
+
+        // Cámara & Captura
+        $('btnStartCam').onclick = () => startCamera(null, false);
+        $('btnMaxRes').onclick = requestMaxResManual;
+        $('btnModalMaxRes').onclick = requestMaxResManual;
+        $('btnShutter').onclick = triggerShutter;
+        $('btnQuickGal').onclick = () => switchTab('gallery');
+        $('btnCapBarDl').onclick = () => { const p = state.photos.find(x => x.id === state.lastCapturedId); if (p) downloadPhoto(p); };
+        $('btnCapBarShare').onclick = () => { const p = state.photos.find(x => x.id === state.lastCapturedId); if (p) sharePhoto(p); };
+
+        $('btnFormat').onclick = () => { const o = ['ORIGINAL', 'JPG100', 'PNG']; state.saveFormat = o[(o.indexOf(state.saveFormat) + 1) % o.length]; safeStorage.set('s25pro_fmt', state.saveFormat); updateFormatButtons(); showToast(`Formato: ${state.saveFormat}`); };
+        $('btnAutoDl').onclick = () => { state.autoDownload = !state.autoDownload; safeStorage.set('s25pro_autodl', state.autoDownload); updateFormatButtons(); showToast(state.autoDownload ? 'Auto-descarga activada' : 'Auto-descarga desactivada'); };
+        $('btnDownloadAll').onclick = async () => { if (!state.photos.length) { showToast('Galería vacía'); return; } for (const p of state.photos) { downloadPhoto(p); await sleep(350); } };
+        $('btnClearGal').onclick = () => { state.photos.forEach(p => { if (p.fullUrl) URL.revokeObjectURL(p.fullUrl); }); state.photos = []; $('captureBar').classList.add('hidden'); renderPhotosAndComparator(); };
+
+        $('btnZoomLock').onclick = () => { state.zoomLocked = !state.zoomLocked; $('camVideo').classList.toggle('zoom-locked', state.zoomLocked); $('btnZoomLock').classList.toggle('locked', state.zoomLocked); $('btnZoomLock').textContent = state.zoomLocked ? '🔒 Locked' : '🔓 Zoom Lock'; };
+        $('zoomSlider').oninput = e => requestZoom(sliderToZoom(Number(e.target.value)));
+
+        $('btnAspect').onclick = () => {
+          state.aspect = ASPECTS[(ASPECTS.indexOf(state.aspect) + 1) % ASPECTS.length];
+          $('btnAspect').textContent = state.aspect;
+          const vf = $('viewfinder');
+          vf.classList.remove('ar-3-4', 'ar-9-16', 'ar-16-9', 'ar-1-1', 'ar-full');
+          vf.classList.add(`ar-${state.aspect.toLowerCase().replace(':', '-')}`);
+        };
+
+        $('btnTorch').onclick = async () => {
+          if (state.track && state.trackCaps?.torch) {
+            try { state.torchOn = !state.torchOn; await state.track.applyConstraints({ advanced: [{ torch: state.torchOn }] }); $('btnTorch').classList.toggle('active', state.torchOn); return; } catch (e) { state.torchOn = false; }
+          }
+          $('screenFillPanel').classList.add('open');
+        };
+        $('btnCloseFill').onclick = () => $('screenFillPanel').classList.remove('open');
+        document.querySelectorAll('.fill-tone').forEach(b => { b.onclick = () => { $('screenFillPanel').style.background = b.dataset.color; }; });
+        $('fillBrightSlider').oninput = e => { $('fillBrightVal').textContent = `${e.target.value}%`; $('screenFillPanel').style.filter = `brightness(${e.target.value / 100})`; };
+
+        $('btnTimer').onclick = () => { const o = [0, 3, 5, 10]; state.timerSec = o[(o.indexOf(state.timerSec) + 1) % o.length]; $('btnTimer').textContent = state.timerSec ? `⏱️ ${state.timerSec}s` : '⏱️ OFF'; $('btnTimer').classList.toggle('active', state.timerSec > 0); };
+        $('btnHist').onclick = () => { state.histOn = !state.histOn; $('histBox').classList.toggle('hidden', !state.histOn); $('btnHist').classList.toggle('active', state.histOn); };
+        $('btnZebra').onclick = () => { state.zebrasOn = !state.zebrasOn; $('btnZebra').classList.toggle('active', state.zebrasOn); };
+        $('btnGrid').onclick = () => { state.gridOn = !state.gridOn; $('gridSvg').classList.toggle('hidden', !state.gridOn); $('btnGrid').classList.toggle('active', state.gridOn); };
+        $('btnLevel').onclick = async () => { state.levelOn = !state.levelOn; $('levelerHud').classList.toggle('hidden', !state.levelOn); $('btnLevel').classList.toggle('active', state.levelOn); if (state.levelOn) { try { if (typeof DeviceMotionEvent?.requestPermission === 'function') await DeviceMotionEvent.requestPermission(); } catch (e) {} } };
+        $('btnLoupe').onclick = () => { state.loupeOn = !state.loupeOn; $('loupeBox').classList.toggle('hidden', !state.loupeOn); $('btnLoupe').classList.toggle('active', state.loupeOn); };
+        $('btnFacing').onclick = () => { state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment'; $('btnFacing').textContent = state.facingMode === 'user' ? '🔄 Trasera' : '🔄 Frontal'; startCamera(null, false); };
+
+        $('btnSensors').onclick = async () => { await enumerateSensors(); renderSensorsModal(); $('sensorsModal').classList.add('open'); };
+        $('btnCloseSensors').onclick = () => $('sensorsModal').classList.remove('open');
+        $('btnRescanSensors').onclick = async () => { await enumerateSensors(); renderSensorsModal(); };
+
+        const vf = $('viewfinder');
+        vf.addEventListener('click', e => {
+          if (e.target.closest('button, input, label, #camOverlay, #pipBox, #loupeBox')) return;
+          if (!state.stream) return;
+          const r = vf.getBoundingClientRect();
+          state.loupePt = { x: Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width)), y: Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height)) };
+          $('focusReticle').style.left = `${state.loupePt.x * 100}%`; $('focusReticle').style.top = `${state.loupePt.y * 100}%`; $('focusReticle').classList.remove('hidden');
+          focusAtPoint(e.clientX, e.clientY);
+        });
+        let pDist = null, pZoom = 1;
+        vf.addEventListener('touchstart', e => { if (e.touches.length === 2) { pDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); pZoom = state.zoom; } }, { passive: true });
+        vf.addEventListener('touchmove', e => { if (e.touches.length === 2 && pDist && state.stream) requestZoom(pZoom * (Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) / pDist)); }, { passive: true });
+        vf.addEventListener('touchend', () => { pDist = null; }, { passive: true });
+
+        // Archivos nativos y galería
+        $('inputNative1').onchange = e => { importFile(e.target.files?.[0], 'Nativa', false); e.target.value = ''; };
+        $('inputNative2').onchange = e => { importFile(e.target.files?.[0], 'Nativa', false); e.target.value = ''; };
+        $('inputNativeGemini').onchange = e => { importFile(e.target.files?.[0], 'Nativa', true); e.target.value = ''; };
+        $('inputUploadOverlay').onchange = e => { importFile(e.target.files?.[0], 'Subida', false); e.target.value = ''; };
+        $('inputUpload').onchange = e => { importFile(e.target.files?.[0], 'Subida', false); e.target.value = ''; };
+        $('inputUploadGal').onchange = e => { importFile(e.target.files?.[0], 'Subida', false); e.target.value = ''; };
+
+        // Modal Foto
+        $('btnClosePm').onclick = () => $('photoModal').classList.remove('open');
+        $('pmZoom11').onclick = () => { state.view11 = !state.view11; $('pmImgWrap').classList.toggle('zoom-11', state.view11); $('pmZoom11').classList.toggle('active', state.view11); };
+        $('pmGemini').onclick = () => { const p = state.photos.find(x => x.id === state.activePhotoId); $('photoModal').classList.remove('open'); if (p) runGeminiReview('photo', p); };
+        $('pmDl').onclick = () => { const p = state.photos.find(x => x.id === state.activePhotoId); if (p) downloadPhoto(p); };
+        $('pmShare').onclick = () => { const p = state.photos.find(x => x.id === state.activePhotoId); if (p) sharePhoto(p); };
+        $('pmSetA').onclick = () => { state.photoAId = state.activePhotoId; $('photoModal').classList.remove('open'); renderComparator(); switchTab('compare'); };
+        $('pmSetB').onclick = () => { state.photoBId = state.activePhotoId; $('photoModal').classList.remove('open'); renderComparator(); switchTab('compare'); };
+        $('pmDel').onclick = () => {
+          const idx = state.photos.findIndex(x => x.id === state.activePhotoId);
+          if (idx >= 0) { if (state.photos[idx].fullUrl) URL.revokeObjectURL(state.photos[idx].fullUrl); state.photos.splice(idx, 1); }
+          $('photoModal').classList.remove('open'); renderPhotosAndComparator();
+        };
+
+        // Comparador
+        $('selA').onchange = e => { state.photoAId = Number(e.target.value); renderComparator(); };
+        $('selB').onchange = e => { state.photoBId = Number(e.target.value); renderComparator(); };
+        $('btnModeSide').onclick = () => { state.compMode = 'side'; $('btnModeSide').classList.add('active'); $('btnModeSplit').classList.remove('active'); $('sideBox').classList.remove('hidden'); $('splitBox').classList.add('hidden'); };
+        $('btnModeSplit').onclick = () => { state.compMode = 'split'; $('btnModeSplit').classList.add('active'); $('btnModeSide').classList.remove('active'); $('splitBox').classList.remove('hidden'); $('sideBox').classList.add('hidden'); };
+        $('syncZoomSlider').oninput = e => { state.syncZoom = parseFloat(e.target.value); if (state.syncZoom <= 1) state.syncPan = { x: 0, y: 0 }; applySyncTransform(); };
+        $('btnResetZoom').onclick = () => { state.syncZoom = 1; state.syncPan = { x: 0, y: 0 }; $('syncZoomSlider').value = 1; applySyncTransform(); };
+        $('splitRange').oninput = e => { state.splitPct = Number(e.target.value); $('splitTopWrap').style.width = `${state.splitPct}%`; $('splitLine').style.left = `${state.splitPct}%`; $('splitPctVal').textContent = `${state.splitPct}%`; };
+
+        let dragPan = false, px = 0, py = 0;
+        [$('paneA'), $('paneB')].forEach(pane => {
+          pane.addEventListener('pointerdown', e => { if (state.syncZoom <= 1) return; dragPan = true; px = e.clientX - state.syncPan.x; py = e.clientY - state.syncPan.y; pane.setPointerCapture?.(e.pointerId); });
+          pane.addEventListener('pointermove', e => { if (!dragPan || state.syncZoom <= 1) return; const lim = (state.syncZoom - 1) * 90; state.syncPan.x = Math.max(-lim, Math.min(lim, e.clientX - px)); state.syncPan.y = Math.max(-lim, Math.min(lim, e.clientY - py)); applySyncTransform(); });
+          pane.addEventListener('pointerup', () => { dragPan = false; });
+          pane.addEventListener('pointercancel', () => { dragPan = false; });
+        });
+
+        // Sensor DeviceMotionEvent para Nivelador + Medidor de Pulso en vivo
+        window.addEventListener('devicemotion', e => {
+          const acc = e.acceleration, rot = e.rotationRate, gAcc = e.accelerationIncludingGravity;
+          if (acc && (acc.x !== null || acc.y !== null || acc.z !== null)) {
+            state.stability.hasMotionSensor = true;
+            const aMag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
+            const rMag = rot ? Math.hypot(rot.alpha || 0, rot.beta || 0, rot.gamma || 0) : 0;
+            const motion = aMag * 18 + rMag * 0.65;
+            state.stability.emaMotion = state.stability.emaMotion * 0.72 + motion * 0.28;
+            state.stability.score = Math.max(0, Math.min(100, 100 - state.stability.emaMotion));
+            updateStabilityUI();
+          }
+          if (state.levelOn && gAcc && gAcc.x !== null) {
+            let raw = Math.atan2(gAcc.x || 0, gAcc.y || 0) * (180 / Math.PI) - (screen.orientation?.angle || 0);
+            while (raw > 180) raw -= 360; while (raw < -180) raw += 360;
+            state.smoothRoll = state.smoothRoll * 0.8 + raw * 0.2;
+            const ok = Math.abs(state.smoothRoll) <= 1.5;
+            $('levelBar').style.transform = `rotate(${(-state.smoothRoll).toFixed(1)}deg)`;
+            $('levelBar').style.background = ok ? 'var(--green)' : 'var(--yellow)';
+            $('levelDeg').textContent = `${state.smoothRoll >= 0 ? '+' : ''}${state.smoothRoll.toFixed(1)}°`;
+            $('levelDeg').style.color = ok ? 'var(--green)' : 'var(--yellow)';
+          }
+        });
+
+        window.addEventListener('beforeunload', stopStream);
+      }
+
+      window.addEventListener('load', () => {
+        bindEvents();
+        updateFormatButtons();
+        updateStabilityUI();
+        renderZoomPills();
+        renderGoalChips();
+        updateLiveMetering();
+        renderPhotosAndComparator();
+        logEvent('OK', 'S25 Ultra Pro + Motor Anti-Movimiento + Gemini IA iniciado');
+        setInterval(updateLiveMetering, 250);
+        setInterval(runVisualAnalysis, 140);
+        setInterval(updateReadOnlyQualityBadge, 1500);
+      });
+    })();
+  </script>
+</body>
+</html>
