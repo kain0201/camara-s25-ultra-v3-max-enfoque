@@ -584,6 +584,7 @@
       <div class="vf-wrap">
         <div id="viewfinder" class="viewfinder ar-3-4">
           <video id="camVideo" autoplay playsinline webkit-playsinline muted></video>
+          <video id="pipVideo" autoplay playsinline muted style="display:none;position:absolute;right:8px;bottom:8px;width:30%;z-index:23;border:2px solid #FFD600;border-radius:10px;"></video>
           <canvas id="overlayCanvas" width="240" height="180" class="vf-layer"></canvas>
           <svg id="gridSvg" class="vf-layer" viewBox="0 0 100 100" preserveAspectRatio="none">
             <line x1="33.3" y1="0" x2="33.3" y2="100" stroke="rgba(255,255,255,0.28)" stroke-width="0.4"/>
@@ -758,6 +759,7 @@
         </button>
       </div>
 
+      <button id="btnDual" class="pill">🤳 Doble cámara: OFF</button>
       <button id="btnRec" class="btn-cyan">🎥 Grabar video</button>
       <div id="vidBar" class="capture-bar hidden">
         <div id="vidMeta">—</div>
@@ -1578,6 +1580,41 @@
         qb.textContent = `🟢 ${tag} ${vw}×${vh} (${((vw * vh) / 1e6).toFixed(1)}MP)`;
       }
 
+      let dualStream = null, dualBusy = false;
+      function dualOff() {
+        dualStream?.getTracks().forEach(t => t.stop()); dualStream = null;
+        $('pipVideo').srcObject = null; $('pipVideo').style.display = 'none';
+        $('btnDual').textContent = '🤳 Doble cámara: OFF';
+      }
+      function drawPip(ctx, W, H) {
+        const p = $('pipVideo');
+        if (!dualStream || !p.videoWidth) return;
+        const w = Math.round(W * 0.3), h = Math.round(w * p.videoHeight / p.videoWidth), m = Math.round(W * 0.02);
+        ctx.drawImage(p, W - w - m, H - h - m, w, h);
+      }
+      async function toggleDual() {
+        if (dualBusy || rec || state.isCapturing) return;
+        if (dualStream) { dualOff(); return; }
+        if (!state.stream) { showToast('Activa la cámara primero'); return; }
+        dualBusy = true;
+        const v = $('camVideo'), p = $('pipVideo');
+        try {
+          const other = state.facingMode === 'environment' ? 'user' : 'environment';
+          dualStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { exact: other }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+          p.srcObject = dualStream; p.style.display = 'block'; await p.play();
+          const a = v.currentTime, b = p.currentTime;
+          await sleep(1500);
+          const live = t => t && t.readyState === 'live' && !t.muted;
+          if (!live(state.track) || !live(dualStream?.getVideoTracks()[0]) || v.currentTime <= a || p.currentTime <= b) throw new Error('una cámara se detuvo');
+          $('btnDual').textContent = '🤳 Doble cámara: ON';
+        } catch (e) {
+          logEvent('INFO', `Doble cámara: ${e.message}`);
+          dualOff();
+          await startCamera(null, true);
+          showToast('Este navegador no permite usar las 2 cámaras a la vez. Usa la Grabación dual de Samsung.', 5000);
+        } finally { dualBusy = false; }
+      }
+
       let rec = null, lastVideo = null, recStarting = false;
       async function toggleRec() {
         if (rec) { rec.stop(); return; }
@@ -1594,7 +1631,7 @@
           const ar = ASPECT_VAL[state.aspect] || vr.width / Math.max(1, vr.height);
           const vw = v.videoWidth, vh = v.videoHeight;
           let w = vw, h = vh, source = state.stream, raf = 0, canvasStream = null;
-          if (state.digitalScale > 1.02 || Math.abs(vw / vh - ar) > 0.01) {
+          if (dualStream || state.digitalScale > 1.02 || Math.abs(vw / vh - ar) > 0.01) {
             const bw = vw / vh > ar ? vh * ar : vw, bh = vw / vh > ar ? vh : vw / ar;
             const k = Math.min(1, 1920 / Math.max(bw, bh));
             const c = document.createElement('canvas');
@@ -1603,6 +1640,7 @@
             const draw = () => {
               const z = Math.max(1, state.digitalScale), cw = bw / z, ch = bh / z;
               ctx.drawImage(v, (v.videoWidth - cw) / 2, (v.videoHeight - ch) / 2, cw, ch, 0, 0, w, h);
+              drawPip(ctx, w, h);
               raf = requestAnimationFrame(draw);
             };
             draw();
@@ -1634,6 +1672,7 @@
 
       async function stopStream() {
         if (rec && rec.state !== 'inactive') rec.stop();
+        dualOff();
         if (state.torchOn && state.track) {
           try { await state.track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
           state.torchOn = false; $('btnTorch')?.classList.remove('active');
@@ -1836,7 +1875,7 @@
         const opt = getActiveOptics();
 
         const wantId = pickLensId(state.zoom);
-        if (!skipSwitch && !state.isStartingCamera && !state.isCapturing && !rec && state.facingMode === 'environment'
+        if (!skipSwitch && !state.isStartingCamera && !state.isCapturing && !rec && !dualStream && state.facingMode === 'environment'
             && state.stream && wantId && wantId !== state.currentDeviceId) {
           const ok = await startCamera(wantId, true);
           if (!ok || state.currentDeviceId !== wantId) {
@@ -2722,6 +2761,13 @@ OBLIGATORIO: Respeta el modo de soporte (${telemetry.soporte}) y Anti-Flicker ${
             fullBlob = await canvasToBlobAsync(c, state.saveFormat === 'PNG' ? 'image/png' : 'image/jpeg', 1.0);
           }
 
+          if (fullBlob && dualStream) {
+            const bmp = await createImageBitmap(fullBlob);
+            c.width = outW = bmp.width; c.height = outH = bmp.height;
+            ctx.drawImage(bmp, 0, 0); bmp.close?.(); drawPip(ctx, outW, outH);
+            fullBlob = await canvasToBlobAsync(c, 'image/jpeg', 0.97);
+            ext = 'jpg'; fmtLabel = 'JPG doble'; srcLabel = 'Doble cámara';
+          }
           if (!fullBlob) { showToast('No se pudo generar la imagen'); return; }
           const zTxt = state.zoom < 10 ? `${state.zoom.toFixed(1)}x` : `${Math.round(state.zoom)}x`;
           const tintStr = `T${eff.wbT >= 0 ? '+' : ''}${eff.wbT}`;
@@ -2997,6 +3043,7 @@ OBLIGATORIO: Respeta el modo de soporte (${telemetry.soporte}) y Anti-Flicker ${
         $('btnModalMaxRes').onclick = requestMaxResManual;
         $('btnShutter').onclick = triggerShutter;
         $('btnRec').onclick = toggleRec;
+        $('btnDual').onclick = toggleDual;
         $('btnVidDl').onclick = () => downloadPhoto(lastVideo);
         $('btnVidShare').onclick = () => sharePhoto(lastVideo);
         $('btnQuickGal').onclick = () => switchTab('gallery');
