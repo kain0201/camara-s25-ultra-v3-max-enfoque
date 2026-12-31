@@ -758,6 +758,12 @@
         </button>
       </div>
 
+      <button id="btnRec" class="btn-cyan">🎥 Grabar video</button>
+      <div id="vidBar" class="capture-bar hidden">
+        <div id="vidMeta">—</div>
+        <div class="grid-2"><button id="btnVidDl" class="pill active">⬇️ Descargar video</button><button id="btnVidShare" class="pill cyan-on">📤 Compartir</button></div>
+      </div>
+
       <!-- Barra Post-Captura -->
       <div id="captureBar" class="capture-bar hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -1572,7 +1578,62 @@
         qb.textContent = `🟢 ${tag} ${vw}×${vh} (${((vw * vh) / 1e6).toFixed(1)}MP)`;
       }
 
+      let rec = null, lastVideo = null, recStarting = false;
+      async function toggleRec() {
+        if (rec) { rec.stop(); return; }
+        const v = $('camVideo');
+        if (recStarting) return;
+        if (!state.stream || !v.videoWidth || !window.MediaRecorder) { showToast('Activa la cámara primero (o el navegador no permite grabar)'); return; }
+        recStarting = true;
+        try {
+          let mic = null;
+          try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { showToast('Grabando sin audio'); }
+
+          // Si hay zoom digital u otro formato, se graba el recorte; si no, la señal original
+          const vr = $('viewfinder').getBoundingClientRect();
+          const ar = ASPECT_VAL[state.aspect] || vr.width / Math.max(1, vr.height);
+          const vw = v.videoWidth, vh = v.videoHeight;
+          let w = vw, h = vh, source = state.stream, raf = 0, canvasStream = null;
+          if (state.digitalScale > 1.02 || Math.abs(vw / vh - ar) > 0.01) {
+            const bw = vw / vh > ar ? vh * ar : vw, bh = vw / vh > ar ? vh : vw / ar;
+            const k = Math.min(1, 1920 / Math.max(bw, bh));
+            const c = document.createElement('canvas');
+            w = c.width = Math.round(bw * k / 2) * 2; h = c.height = Math.round(bh * k / 2) * 2;
+            const ctx = c.getContext('2d');
+            const draw = () => {
+              const z = Math.max(1, state.digitalScale), cw = bw / z, ch = bh / z;
+              ctx.drawImage(v, (v.videoWidth - cw) / 2, (v.videoHeight - ch) / 2, cw, ch, 0, 0, w, h);
+              raf = requestAnimationFrame(draw);
+            };
+            draw();
+            source = canvasStream = c.captureStream(30);
+          }
+          const tracks = [...source.getVideoTracks(), ...(mic ? mic.getAudioTracks() : [])];
+          const mime = ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+          const chunks = [], t0 = Date.now();
+          rec = new MediaRecorder(new MediaStream(tracks), { ...(mime && { mimeType: mime }), videoBitsPerSecond: Math.max(w, h) > 2500 ? 40e6 : 16e6 });
+          rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+          const timer = setInterval(() => { $('btnRec').textContent = `⏹️ Detener · ${Math.floor((Date.now() - t0) / 1000)} s`; }, 500);
+          rec.onstop = () => {
+            clearInterval(timer); cancelAnimationFrame(raf);
+            mic?.getTracks().forEach(t => t.stop()); canvasStream?.getTracks().forEach(t => t.stop());
+            const type = rec.mimeType || 'video/webm';
+            const blob = new Blob(chunks, { type });
+            if (lastVideo) URL.revokeObjectURL(lastVideo.fullUrl);
+            lastVideo = { fullBlob: blob, fullUrl: URL.createObjectURL(blob), bytes: blob.size, filename: `S25U_${Date.now()}.${type.includes('mp4') ? 'mp4' : 'webm'}` };
+            rec = null;
+            $('btnRec').textContent = '🎥 Grabar video';
+            $('vidMeta').textContent = `✓ ${w}×${h} · ${fmtBytes(blob.size)}. Descárgalo antes de grabar otro.`;
+            $('vidBar').classList.remove('hidden');
+          };
+          rec.start(1000);
+          $('btnRec').textContent = '⏹️ Detener · 0 s';
+        } catch (e) { rec = null; logEvent('ERR', `Video: ${e.message}`); showToast('No se pudo grabar'); }
+        finally { recStarting = false; }
+      }
+
       async function stopStream() {
+        if (rec && rec.state !== 'inactive') rec.stop();
         if (state.torchOn && state.track) {
           try { await state.track.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
           state.torchOn = false; $('btnTorch')?.classList.remove('active');
@@ -1775,7 +1836,7 @@
         const opt = getActiveOptics();
 
         const wantId = pickLensId(state.zoom);
-        if (!skipSwitch && !state.isStartingCamera && !state.isCapturing && state.facingMode === 'environment'
+        if (!skipSwitch && !state.isStartingCamera && !state.isCapturing && !rec && state.facingMode === 'environment'
             && state.stream && wantId && wantId !== state.currentDeviceId) {
           const ok = await startCamera(wantId, true);
           if (!ok || state.currentDeviceId !== wantId) {
@@ -2935,6 +2996,9 @@ OBLIGATORIO: Respeta el modo de soporte (${telemetry.soporte}) y Anti-Flicker ${
         $('btnMaxRes').onclick = requestMaxResManual;
         $('btnModalMaxRes').onclick = requestMaxResManual;
         $('btnShutter').onclick = triggerShutter;
+        $('btnRec').onclick = toggleRec;
+        $('btnVidDl').onclick = () => downloadPhoto(lastVideo);
+        $('btnVidShare').onclick = () => sharePhoto(lastVideo);
         $('btnQuickGal').onclick = () => switchTab('gallery');
         $('btnCapBarDl').onclick = () => { const p = state.photos.find(x => x.id === state.lastCapturedId); if (p) downloadPhoto(p); };
         $('btnCapBarShare').onclick = () => { const p = state.photos.find(x => x.id === state.lastCapturedId); if (p) sharePhoto(p); };
